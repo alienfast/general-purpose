@@ -7,11 +7,11 @@ read or edited.
 
 A pnpm-workspaces + turborepo TypeScript monorepo, ESM throughout. All packages are private and UNLICENSED.
 
-- `@alienfast/common` (`packages/common`): isomorphic helpers (fetch, host, i18n options and Apollo helpers).
+- `@alienfast/common` (`packages/common`): isomorphic helpers (fetch, host and i18n options).
 - `@alienfast/common-node` (`packages/common-node`): Node helpers and bins.
 - `@alienfast/validation` (`packages/validation`): yup validators ([validation.md](.claude/rules/validation.md)).
 - `@alienfast/form` (`packages/form`): final-form + yup + MUI form controls ([form.md](.claude/rules/form.md)).
-- `@alienfast/ui` (`packages/ui`): React, MUI, Apollo and Next components, and the story test helpers under `src/test`.
+- `@alienfast/ui` (`packages/ui`): React, MUI and Next components, and the story test helpers under `src/test`.
 
 **No barrels: exports are explicit subpaths.** A package has no root `index.ts`. A new module is not importable until its subpath is added by hand to the
 package's `exports`; the symptom (`Cannot find module '@alienfast/ui/...'`, TS 2307) reads like a path typo. Each `exports` entry carries a custom
@@ -57,10 +57,9 @@ Plain `node scripts/checks/<name>.mjs` from the root; each takes `--self-test` w
 ## Conventions
 
 - **Biome** is the only linter and formatter. `biome-plugins/*.grit` are GritQL lint rules registered in `biome.jsonc`; their messages point at the rule files.
-  A plugin matches by element name (it is not type-aware), so an aliased import slips past it; `noRestrictedImports` is alias-safe and bans Apollo's
-  raw `useQuery`, `Grid` and `Typography` outside their wrapper boundaries.
-- Use the library's own wrappers: `@alienfast/ui/apollo/useQuery` ([apollo.md](.claude/rules/apollo.md)), `Container`/`Item` from
-  `@alienfast/ui/Layout`, `@alienfast/ui/typo`, `@alienfast/form` for every input.
+  A plugin matches by element name (it is not type-aware), so an aliased import slips past it; `noRestrictedImports` is alias-safe and bans `Grid` and
+  `Typography` outside their wrapper boundaries.
+- Use the library's own wrappers: `Container`/`Item` from `@alienfast/ui/Layout`, `@alienfast/ui/typo`, `@alienfast/form` for every input.
 - No `any`, `@ts-ignore` or non-null `!` without a justification; no default exports except the declared exceptions in `biome.jsonc`.
 - Theme constants are in `packages/ui/src/themeTokens.ts`.
 - Comments: default to none, add one only for a non-obvious WHY, wrap at about 160 characters ([comments.md](.claude/rules/comments.md)).
@@ -70,7 +69,7 @@ Plain `node scripts/checks/<name>.mjs` from the root; each takes `--self-test` w
 
 ## Rule files
 
-[apollo](.claude/rules/apollo.md), [form](.claude/rules/form.md), [validation](.claude/rules/validation.md), [i18n](.claude/rules/i18n.md),
+[form](.claude/rules/form.md), [validation](.claude/rules/validation.md), [i18n](.claude/rules/i18n.md),
 [storybook](.claude/rules/storybook.md), [react](.claude/rules/react.md), [file-organization](.claude/rules/file-organization.md),
 [comments](.claude/rules/comments.md), [dependencies](.claude/rules/dependencies.md), [deprecation](.claude/rules/deprecation.md), and the MUI set:
 [mui-layout](.claude/rules/mui-layout.md), [mui-typo](.claude/rules/mui-typo.md), [mui-sx](.claude/rules/mui-sx.md), [mui-icon](.claude/rules/mui-icon.md),

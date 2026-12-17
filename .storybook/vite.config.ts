@@ -22,7 +22,6 @@ export default defineConfig({
     conditions: [SOURCE_CONDITION, ...defaultClientConditions],
     // One copy each: a second one splits a React context, so a provider in one package goes unseen in another.
     dedupe: [
-      '@apollo/client',
       '@emotion/react',
       '@emotion/styled',
       '@mui/material',

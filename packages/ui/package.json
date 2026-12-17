@@ -2,15 +2,11 @@
   "author": "AlienFast, LLC",
   "dependencies": {
     "@alienfast/common": "workspace:*",
-    "@rosskevin/ifvisible": "^3.3.6",
     "@types/lodash-es": "^4",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@wry/equality": "^0.5.7",
     "dompurify": "^3.4.15",
-    "extract-files": "^14.0.0",
     "final-form": "^5.0.1",
-    "graphql": "^16.14.1",
     "lodash-es": "^4.18.1",
     "mitt": "^3.0.1",
     "query-string": "^10.0.0",
@@ -18,14 +14,12 @@
   },
   "devDependencies": {
     "@alienfast/logger": "^12.1.9",
-    "@apollo/client": "^4.3.0",
     "@emotion/css": "^11.13.5",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "9.6.0",
     "@mui/material": "9.6.0",
     "@mui/system": "9.6.0",
-    "@sentry/nextjs": "^11.0.0",
     "@sinonjs/fake-timers": "^15.4.0",
     "@storybook/nextjs-vite": "^11.0.0",
     "@testing-library/jest-dom": "^8.0.0",
@@ -46,51 +40,6 @@
       "@alienfast/source": "./src/AlertContent.tsx",
       "default": "./dist/AlertContent.js",
       "types": "./dist/AlertContent.d.ts"
-    },
-    "./apollo/captureApolloError": {
-      "@alienfast/source": "./src/apollo/captureApolloError.ts",
-      "default": "./dist/apollo/captureApolloError.js",
-      "types": "./dist/apollo/captureApolloError.d.ts"
-    },
-    "./apollo/carriesUpload": {
-      "@alienfast/source": "./src/apollo/carriesUpload.ts",
-      "default": "./dist/apollo/carriesUpload.js",
-      "types": "./dist/apollo/carriesUpload.d.ts"
-    },
-    "./apollo/isForbiddenError": {
-      "@alienfast/source": "./src/apollo/isForbiddenError.ts",
-      "default": "./dist/apollo/isForbiddenError.js",
-      "types": "./dist/apollo/isForbiddenError.d.ts"
-    },
-    "./apollo/isUnauthenticatedError": {
-      "@alienfast/source": "./src/apollo/isUnauthenticatedError.ts",
-      "default": "./dist/apollo/isUnauthenticatedError.js",
-      "types": "./dist/apollo/isUnauthenticatedError.d.ts"
-    },
-    "./apollo/supersedeRefetch": {
-      "@alienfast/source": "./src/apollo/supersedeRefetch.ts",
-      "default": "./dist/apollo/supersedeRefetch.js",
-      "types": "./dist/apollo/supersedeRefetch.d.ts"
-    },
-    "./apollo/UnauthenticatedHandlerContext": {
-      "@alienfast/source": "./src/apollo/UnauthenticatedHandlerContext.tsx",
-      "default": "./dist/apollo/UnauthenticatedHandlerContext.js",
-      "types": "./dist/apollo/UnauthenticatedHandlerContext.d.ts"
-    },
-    "./apollo/usePolling": {
-      "@alienfast/source": "./src/apollo/usePolling.tsx",
-      "default": "./dist/apollo/usePolling.js",
-      "types": "./dist/apollo/usePolling.d.ts"
-    },
-    "./apollo/useQuery": {
-      "@alienfast/source": "./src/apollo/useQuery.tsx",
-      "default": "./dist/apollo/useQuery.js",
-      "types": "./dist/apollo/useQuery.d.ts"
-    },
-    "./apollo/useRefreshFailed": {
-      "@alienfast/source": "./src/apollo/useRefreshFailed.ts",
-      "default": "./dist/apollo/useRefreshFailed.js",
-      "types": "./dist/apollo/useRefreshFailed.d.ts"
     },
     "./Banner": {
       "@alienfast/source": "./src/Banner.tsx",
@@ -424,35 +373,10 @@
       "default": "./dist/test/loggers.js",
       "types": "./dist/test/loggers.d.ts"
     },
-    "./test/MockedApollo": {
-      "@alienfast/source": "./src/test/MockedApollo.tsx",
-      "default": "./dist/test/MockedApollo.js",
-      "types": "./dist/test/MockedApollo.d.ts"
-    },
     "./test/MockRouterState": {
       "@alienfast/source": "./src/test/MockRouterState.tsx",
       "default": "./dist/test/MockRouterState.js",
       "types": "./dist/test/MockRouterState.d.ts"
-    },
-    "./test/mockForbidden": {
-      "@alienfast/source": "./src/test/mockForbidden.ts",
-      "default": "./dist/test/mockForbidden.js",
-      "types": "./dist/test/mockForbidden.d.ts"
-    },
-    "./test/mockLostResponse": {
-      "@alienfast/source": "./src/test/mockLostResponse.ts",
-      "default": "./dist/test/mockLostResponse.js",
-      "types": "./dist/test/mockLostResponse.d.ts"
-    },
-    "./test/mockParkedRead": {
-      "@alienfast/source": "./src/test/mockParkedRead.ts",
-      "default": "./dist/test/mockParkedRead.js",
-      "types": "./dist/test/mockParkedRead.d.ts"
-    },
-    "./test/mockServiceUnavailable": {
-      "@alienfast/source": "./src/test/mockServiceUnavailable.ts",
-      "default": "./dist/test/mockServiceUnavailable.js",
-      "types": "./dist/test/mockServiceUnavailable.d.ts"
     },
     "./test/observingNotifications": {
       "@alienfast/source": "./src/test/observingNotifications.ts",
@@ -463,11 +387,6 @@
       "@alienfast/source": "./src/test/orphanedPlayGuard.ts",
       "default": "./dist/test/orphanedPlayGuard.js",
       "types": "./dist/test/orphanedPlayGuard.d.ts"
-    },
-    "./test/PossibleTypesContext": {
-      "@alienfast/source": "./src/test/PossibleTypesContext.ts",
-      "default": "./dist/test/PossibleTypesContext.js",
-      "types": "./dist/test/PossibleTypesContext.d.ts"
     },
     "./test/Remountable": {
       "@alienfast/source": "./src/test/Remountable.tsx",
@@ -489,20 +408,10 @@
       "default": "./dist/test/requireElement.js",
       "types": "./dist/test/requireElement.d.ts"
     },
-    "./test/responseHold": {
-      "@alienfast/source": "./src/test/responseHold.ts",
-      "default": "./dist/test/responseHold.js",
-      "types": "./dist/test/responseHold.d.ts"
-    },
     "./test/StatesMatrix": {
       "@alienfast/source": "./src/test/StatesMatrix.tsx",
       "default": "./dist/test/StatesMatrix.js",
       "types": "./dist/test/StatesMatrix.d.ts"
-    },
-    "./test/sentryCaptures": {
-      "@alienfast/source": "./src/test/sentryCaptures.ts",
-      "default": "./dist/test/sentryCaptures.js",
-      "types": "./dist/test/sentryCaptures.d.ts"
     },
     "./test/settleDelayedEmits": {
       "@alienfast/source": "./src/test/settleDelayedEmits.ts",
@@ -593,7 +502,6 @@
   "name": "@alienfast/ui",
   "peerDependencies": {
     "@alienfast/logger": "*",
-    "@apollo/client": "*",
     "@emotion/css": "*",
     "@emotion/react": "*",
     "@emotion/styled": "*",
@@ -601,7 +509,6 @@
     "@mui/material": "9.6.0",
     "@mui/system": "9.6.0",
     "@mui/utils": "9.6.0",
-    "@sentry/nextjs": "*",
     "@sinonjs/fake-timers": "^15.4.0",
     "i18next": "*",
     "next": "*",

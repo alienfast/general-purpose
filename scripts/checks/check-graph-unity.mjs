@@ -33,10 +33,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const LOCKFILE_REL = 'pnpm-lock.yaml'
 const SCRIPT_REL = 'scripts/checks/check-graph-unity.mjs'
-// @sentry/nextjs: a second snapshot would fork the Storybook module spy from the instance @alienfast/ui imports.
-// @apollo/client: hooks bind to the ApolloContext of the copy they resolve, so a second snapshot (a peer coordinate, a mixed-major bump) gives a provider
-// and its consumers two contexts.
-const HUB_PACKAGES = ['@emotion/react', '@mui/material', 'next', '@sentry/nextjs', '@apollo/client']
+const HUB_PACKAGES = ['@emotion/react', '@mui/material', 'next']
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\/]/gu, '\\$&')
 
@@ -162,19 +159,9 @@ const PACKAGES_SECTION = [
   '  next@16.4.0:',
   '    resolution: {integrity: sha512-c}',
   '',
-  "  '@sentry/nextjs@10.0.0':",
-  '    resolution: {integrity: sha512-f}',
-  '',
-  "  '@apollo/client@4.0.0':",
-  '    resolution: {integrity: sha512-g}',
-  '',
 ]
 
-const hubSnapshotLines = (
-  nextKeys = ['next@16.4.0(react@19.0.0)'],
-  sentryKeys = ["'@sentry/nextjs@10.0.0(next@16.4.0(react@19.0.0))(react@19.0.0)'"],
-  apolloKeys = ["'@apollo/client@4.0.0(react-dom@19.0.0(react@19.0.0))(react@19.0.0)'"],
-) => [
+const hubSnapshotLines = (nextKeys = ['next@16.4.0(react@19.0.0)']) => [
   "  '@emotion/react@11.14.0(@types/react@19.0.0)(react@19.0.0)':",
   '    dependencies:',
   '      react: 19.0.0',
@@ -188,14 +175,10 @@ const hubSnapshotLines = (
   '      react: 19.0.0',
   '',
   ...nextKeys.flatMap((key) => [`  ${key}:`, '    dependencies:', '      react: 19.0.0', '']),
-  ...sentryKeys.flatMap((key) => [`  ${key}:`, '    dependencies:', '      react: 19.0.0', '']),
-  ...apolloKeys.flatMap((key) => [`  ${key}:`, '    dependencies:', '      react: 19.0.0', '']),
 ]
 
 const mainDocLines = ({
   nextKeys,
-  sentryKeys,
-  apolloKeys,
   withHubs = true,
   extraImporterLines = [],
   afterSnapshots = [],
@@ -215,7 +198,7 @@ const mainDocLines = ({
   ...PACKAGES_SECTION,
   'snapshots:',
   '',
-  ...(withHubs ? hubSnapshotLines(nextKeys, sentryKeys, apolloKeys) : []),
+  ...(withHubs ? hubSnapshotLines(nextKeys) : []),
   ...extraSnapshotLines,
   ...afterSnapshots,
 ]
@@ -309,46 +292,6 @@ function selfTest() {
         return number !== undefined && splitLines[Number(number) - 1].trim() === lineText
       }),
     () => describe(split),
-  )
-
-  const splitSentry = checkLockfile(
-    join2(
-      selfManagementDocLines,
-      mainDocLines({
-        sentryKeys: [
-          "'@sentry/nextjs@10.0.0(next@16.4.0(react@19.0.0))(react@19.0.0)'",
-          "'@sentry/nextjs@10.0.0(next@16.4.0(react@19.0.0))(postcss@8.5.0)(react@19.0.0)'",
-        ],
-      }),
-    ),
-  )
-  const sentryHeadings =
-    splitSentry.problems?.filter((problem) => !problem.startsWith('    ')) ?? []
-  expect(
-    'two distinct @sentry/nextjs snapshot keys flag @sentry/nextjs and only it',
-    sentryHeadings.length === 1 &&
-      sentryHeadings[0].startsWith('2 distinct snapshot keys for @sentry/nextjs '),
-    () => describe(splitSentry),
-  )
-
-  const splitApollo = checkLockfile(
-    join2(
-      selfManagementDocLines,
-      mainDocLines({
-        apolloKeys: [
-          "'@apollo/client@4.0.0(react-dom@19.0.0(react@19.0.0))(react@19.0.0)'",
-          "'@apollo/client@4.1.0(react-dom@19.0.0(react@19.0.0))(react@19.0.0)'",
-        ],
-      }),
-    ),
-  )
-  const apolloHeadings =
-    splitApollo.problems?.filter((problem) => !problem.startsWith('    ')) ?? []
-  expect(
-    'two distinct @apollo/client snapshot keys flag @apollo/client and only it',
-    apolloHeadings.length === 1 &&
-      apolloHeadings[0].startsWith('2 distinct snapshot keys for @apollo/client '),
-    () => describe(splitApollo),
   )
 
   const forked = checkLockfile(

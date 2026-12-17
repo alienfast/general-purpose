@@ -30,7 +30,7 @@ A new arm for an existing component goes in the existing story file the rubric b
   `Foo.stories.shared.tsx` (scaffolding for the pair).
 - CSF 3 with `satisfies Meta<typeof Foo>` and `StoryObj<typeof meta>`. No function stories, no `ComponentStory` / `ComponentMeta`. Decorators go on the meta,
   not per story. Await every async call.
-- Mock helpers are named by kind: lowercase `mock` prefix for functions (`mockForbidden.ts`), uppercase `Mock` for components.
+- Mock helpers are named by kind: lowercase `mock` prefix for functions, uppercase `Mock` for components.
 - Every meta declares a literal `title:`. The CSF indexer is static: a spread title-less base falls back to an autotitle, silently minting new story ids and
   orphaning Chromatic baselines. Titles are `<package>/<source directory>/<Component>`, lowercase directories (`form/date/DatePicker`).
 - The spec and behavior files of a pair share one `title` verbatim so they merge into one sidebar node; export names stay unique across the pair.
@@ -116,12 +116,6 @@ A spec story with no `play`, in a file with no `play`, may carry `tags: ['render
 fixture as each tagged export. It saves that story's mount and nothing else, and it skips every story in the file: remove the tag before adding a `play` to
 the file.
 
-## `MockedApollo` takes exactly one child
-
-Apollo v4's `MockedProvider` renders `null` when `children` is not a single valid element, so a second child (a stub, a probe, a debug readout) blanks the
-story silently. Hoist the sibling out and share a fragment one level up. Do not wrap the siblings in a fragment inside `MockedApollo`: Biome removes it as
-redundant and recreates the bug.
-
 ## Play functions
 
 Take every interaction and query from `storybook/test`; scope queries to the story with `within(canvasElement)`.
@@ -180,25 +174,6 @@ reaches its next `screen` query. It lives in the Vitest lane only. What it asks 
 - Keep a long wait on `waitFor` or `find*`, never a raw sleep.
 - The residual: a play parked in an await outside `storybook/test` (a raw timer, `fetch`, a hand-rolled promise) resumes unguarded.
 
-### A play never asserts while a response waits on a finite `delay`
-
-An assertion about an in-flight window (a disabled button, a pending label) bounded only by a mock's `delay` is a wall-clock race. Make the window the play's
-own:
-
-```tsx
-import { createResponseHold } from '@alienfast/ui/test/responseHold'
-
-const saveHold = createResponseHold('SaveThing')
-// <MockedApollo holds={[saveHold]} mocks={mocks}> ... then, after the assertions: saveHold.release()
-```
-
-- When the play never needs the response, park the mock for good with `delay: Number.POSITIVE_INFINITY` and a `variables: () => true` matcher (a mock with no
-  `variables` matches only a request carrying the document's defaults).
-- `release()` throws when the hold held nothing, which is how a misspelled operation name surfaces. Count sends at the hold's selector, not in a mock's `delay`.
-- `MockedApollo` builds a `MicrotaskMockLink`, which answers a mock inside the request's own task unless its `delay` is a whole wait of 1ms or more. Give a
-  mock no `delay` unless the delay does work; where it orders two responses, hold the later one.
-- Reset a send counter in `beforeEach`, not at the top of the play: the mount fetch's response lands during mount.
-
 ### Filling form fields
 
 Drive `@alienfast/form` values with `fireEvent.change`, then `waitFor` Submit to enable before clicking. A rapid synthetic `userEvent.type` loop updates the
@@ -234,5 +209,5 @@ filled chip shares one `contrastText`, a `color` comparison between two of them 
 - A function-based story, or one export per state of a small branch-heavy component.
 - One behavior export per fixture value over the same mount; a shared mechanism's matrix repeated in every consumer.
 - Unscoped DOM queries; `canvas` for portaled content; `userEvent.type` into form fields; a hand-built `DataTransfer` object.
-- A bare `toBeVisible()` off a `findBy*`; an assertion while a finite-delay mock is pending.
-- Snapshotting an assertion story; two children under `MockedApollo`.
+- A bare `toBeVisible()` off a `findBy*`.
+- Snapshotting an assertion story.

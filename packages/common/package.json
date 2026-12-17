@@ -3,13 +3,11 @@
   "dependencies": {
     "@buttercup/fetch": "^0.2.1",
     "dayjs": "^1.11.23",
-    "graphql": "^16.14.1",
     "libphonenumber-js": "^1.13.13",
     "lodash-es": "^4.18.1"
   },
   "devDependencies": {
     "@alienfast/logger": "^12.1.9",
-    "@apollo/client": "^4.3.0",
     "@types/lodash-es": "^4",
     "i18next": "^27.0.0",
     "tsdown": "^0.23.0",
@@ -17,41 +15,6 @@
     "vitest": "^5.0.3"
   },
   "exports": {
-    "./apollo/apolloNavigationErrors": {
-      "@alienfast/source": "./src/apollo/apolloNavigationErrors.ts",
-      "default": "./dist/apollo/apolloNavigationErrors.js",
-      "types": "./dist/apollo/apolloNavigationErrors.d.ts"
-    },
-    "./apollo/apolloOperationTimeout": {
-      "@alienfast/source": "./src/apollo/apolloOperationTimeout.ts",
-      "default": "./dist/apollo/apolloOperationTimeout.js",
-      "types": "./dist/apollo/apolloOperationTimeout.d.ts"
-    },
-    "./apollo/createOmitTypenameLink": {
-      "@alienfast/source": "./src/apollo/createOmitTypenameLink.ts",
-      "default": "./dist/apollo/createOmitTypenameLink.js",
-      "types": "./dist/apollo/createOmitTypenameLink.d.ts"
-    },
-    "./apollo/findQueryName": {
-      "@alienfast/source": "./src/apollo/findQueryName.ts",
-      "default": "./dist/apollo/findQueryName.js",
-      "types": "./dist/apollo/findQueryName.d.ts"
-    },
-    "./apollo/isAbortError": {
-      "@alienfast/source": "./src/apollo/isAbortError.ts",
-      "default": "./dist/apollo/isAbortError.js",
-      "types": "./dist/apollo/isAbortError.d.ts"
-    },
-    "./apollo/resolveApolloErrorMessage": {
-      "@alienfast/source": "./src/apollo/resolveApolloErrorMessage.ts",
-      "default": "./dist/apollo/resolveApolloErrorMessage.js",
-      "types": "./dist/apollo/resolveApolloErrorMessage.d.ts"
-    },
-    "./apollo/storeResetWindow": {
-      "@alienfast/source": "./src/apollo/storeResetWindow.ts",
-      "default": "./dist/apollo/storeResetWindow.js",
-      "types": "./dist/apollo/storeResetWindow.d.ts"
-    },
     "./Fetch": {
       "@alienfast/source": "./src/Fetch.ts",
       "default": "./dist/Fetch.js",
@@ -141,7 +104,6 @@
   "name": "@alienfast/common",
   "peerDependencies": {
     "@alienfast/logger": "*",
-    "@apollo/client": "*",
     "i18next": "*"
   },
   "private": true,

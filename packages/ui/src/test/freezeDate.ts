@@ -7,7 +7,7 @@ let activeClock: Clock | null = null
  * Use in Storybook `beforeEach` for deterministic visual snapshots.
  *
  * Only fakes `Date` — real timers (setTimeout, setInterval, rAF) are untouched.
- * This avoids interference with Apollo MockLink and testing-library waitFor.
+ * This avoids interference with testing-library waitFor.
  *
  * Idempotent: uninstalls any previously active clock before installing a new one.
  *
