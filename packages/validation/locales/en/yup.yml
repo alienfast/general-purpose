@@ -1,0 +1,37 @@
+array:
+  max: Must have at most {{max}} items
+  min: Must have at least {{min}} items
+cssColor: Must be a valid CSS color, e.g. "#1976d2"
+date:
+  max: Must be earlier than {{max}}
+  min: Must be later than {{min}}
+invalidBareDomain: Must be a domain, e.g. example.com
+invalidEmail: Must be a valid email address
+invalidEmailInvisible: Contains an invisible character. Please retype the address.
+mixed:
+  default: Invalid
+  notNull: This field is required
+  notOneOf: 'Must not be one of: {{values}}'
+  notType: Must be a {{type}}
+  oneOf: 'Must be one of: {{values}}'
+number:
+  integer: Must be a whole number
+  max: Must be at most {{max}}
+  min: Must be at least {{min}}
+  moreThan: Must be more than {{more}}
+  negative: Must be a negative number
+  positive: Must be a positive number
+object:
+  noUnknown: Has unknown keys
+phoneNumber: Must be a valid phone number
+required: This field is required
+string:
+  email: Must be a valid email address
+  lowercase: Must be lowercase
+  matches: 'Must match: {{regex}}'
+  max: Must be at most {{max}} characters
+  min: Must be at least {{min}} characters
+  trim: Must not start or end with a space
+  uppercase: Must be uppercase
+  url: Must be a valid URL
+uniqueOrSelf: Already taken

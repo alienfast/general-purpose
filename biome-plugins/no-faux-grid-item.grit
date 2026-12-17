@@ -1,0 +1,14 @@
+// Flags a raw `<Box sx={{ flex: 1, minWidth: 0 }}>` — a Box used as a flex/grid child for layout.
+//
+// `flex: 1` + `minWidth: 0` is the raw-flexbox idiom for an equal-width shrinkable column. Box is for
+// styling (sx access), NOT layout: an equal-width form-field column belongs in `<Item size={{ xs, sm }}>`
+// inside a `<Container>` (which reflows to one column on mobile), and a single grow-and-truncate column
+// belongs on a `<Stack sx={{ flex: 1, minWidth: 0 }}>`. Either way it is not a `<Box>`.
+// See .claude/rules/mui-layout.md.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`<Box sx={{ flex: 1, minWidth: 0 }}>$_</Box>` as $box where {
+  register_diagnostic(span=$box, severity="error", message="Raw Box with flex:1 and minWidth:0 is layout, not styling. Use Container + Item with named size props for a field row, or a Stack for a grow/truncate column. Box is for styling only. See .claude/rules/mui-layout.md.")
+}

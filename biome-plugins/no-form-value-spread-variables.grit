@@ -1,0 +1,38 @@
+// Spreading form state into a GraphQL operation's `variables:` ships every key the form's `values` happens to carry, not the ones the
+// operation declares. When the enclosing <Form>'s `model` is a server fragment, react-final-form's `values` IS that whole fragment, so the
+// spread puts every selected field on the wire, including ones the operation never declared.
+//
+// TypeScript cannot catch it, and the reason is narrower than it looks: excess-property (freshness) checking applies only to properties
+// written LITERALLY in an object literal. Spread-in properties are exempt regardless of the spread's type — measured, `{ ...typedObj }`
+// carrying an undeclared key compiles exactly as silently as `{ ...anyVal }`. A spread of `any` additionally widens the whole literal to
+// `any`, so the explicitly-written sibling keys stop being checked too. Writing the variables out as a literal is what restores the check.
+//
+// Keyed on the spread's NAME, not on spreading as such. A bare `variables: { ...$x }` rule would flag the correct pattern this rule exists
+// to encourage — building an explicitly-keyed literal and spreading it for a create/update variant — plus paginated useQuery calls (`...params`, `...queryParams`), which this invariant does not govern.
+// GritQL is not type-aware (no plugin here is), so it cannot tell those apart structurally.
+//
+// Measured false positives, since name-keying bounds the shape but not the meaning: any non-mutation `variables` bag that spreads a local
+// named `values`/`rest` matches — an Apollo `MockedResponse` request matcher (`{ request: { variables: { ...values } } }`), and a nested
+// filter object inside an otherwise-correct literal (`variables: { where: { ...values } }`). `const values = {…}` is idiomatic in mock
+// files, so both are reachable by ordinary future code; the escape is a `// biome-ignore lint/plugin:` line, which
+// silences every plugin on that line, not just this one.
+//
+// Measured false negatives: `{ ...(formValue as X) }` and any rename (`const v = formValue; variables: { ...v }`). Accessor chains ARE
+// covered, by the repeating prefix group and the trailing `[\w$.]*`: `form.getState().values` — the real react-final-form accessor, and so
+// the likeliest regression path — plus `form.values` and `formValue.nested`. There is no
+// `form.values` property on react-final-form's form API; an earlier version of this rule covered only that non-existent shape. This
+// enforces a naming convention rather than the invariant: it is a regression guard, not the mechanism. The mechanism is
+// the compiler, once the literal is written.
+//
+// The trailing `[,}]` is load-bearing: a spread inside an object literal is always followed by a comma or the closing brace, while a REST
+// PARAMETER is followed by `:` or `)`. Without it a type annotation matches — measured, `type P = { variables: { onDone: (...values:
+// string[]) => void } }` fired, since a type literal supplies the braces and the rest parameter supplies the `...`.
+// Error severity: no in-tree violations (regression guard). See .claude/rules/apollo.md.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`variables: $vars` where {
+  $vars <: r"\{[\s\S]*\.\.\.\s*(?:[\w$]+(?:\([^()]*\))?\s*\.\s*)*(?:formValue|formValues|values|rest)\b[\w$.]*\s*[,}][\s\S]*",
+  register_diagnostic(span=$vars, severity="error", message="Form state spread into mutation variables — this sends every field the form's values carry, including ones the operation never declared, and disables TypeScript's excess-property check. List the operation's declared variables explicitly. See .claude/rules/apollo.md.")
+}

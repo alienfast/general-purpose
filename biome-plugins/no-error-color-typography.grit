@@ -1,0 +1,34 @@
+// An error message hand-rolled as red typography (`{error && <B2 sx={{ color: 'error.main' }}>{error}</B2>}`,
+// `<P color="error">{t('failed')}</P>`) bypasses the shared error language: inline errors render <AlertContent>
+// (@alienfast/ui/AlertContent), and a dialog's submit/mutation error
+// renders <DialogContentError> BELOW DialogContent (formless dialogs pass the error as children). Red prose
+// drifts from the shared Alert look (severity icon, outline, spacing) and is a common generation mistake —
+// the model reaches for "make the text red" instead of the alert components.
+//
+// Matched: the flowing-text typo components (H1-6, Subtitle1/2, B1/B2, P, Caption) whose props carry the
+// static `color="error"` prop or an sx pair with a literal error palette color. Deliberately NOT matched:
+//   - inline emphasis components (Span/Strong/Em/Monospace/Overline) — coloring a fragment inside a sentence
+//     is a different act than rendering a standalone error line;
+//   - conditional values (`color: overdue ? 'error.main' : 'success.main'`) — status coloring, a different
+//     AST node by construction (the pair snippet requires the exact literal value);
+//   - non-typo elements (ListItemText, Box, icons, buttons) — out of scope by the tag gate.
+// Genuinely non-alert red text (a destructive-action label) carries a biome-ignore with
+// rationale. Error severity. Not type-aware (matches by element name via full-match regex — `P` never matches
+// `Paper`), so an aliased import is missed — same caveat as the other JSX plugins. See .claude/rules/mui-error.md.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<$tag $props />`,
+  `<$tag $props>$_</$tag>`
+} as $node where {
+  $tag <: r"(?:H[1-6]|Subtitle[12]|B[12]|P|Caption)",
+  $props <: contains or {
+    `color="error"`,
+    `color: 'error.main'`,
+    `color: 'error.dark'`,
+    `color: 'error.light'`
+  },
+  register_diagnostic(span=$node, severity="error", message="Error text hand-rolled as red typography — render errors with the shared components instead: <AlertContent> (@alienfast/ui/AlertContent) inline, <DialogContentError> below DialogContent for submit/mutation errors (pass the error as children when there is no <Form>). Genuinely non-alert red text carries a biome-ignore with rationale. See .claude/rules/mui-error.md.")
+}

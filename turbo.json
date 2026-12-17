@@ -1,0 +1,35 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "agentGuidance": false,
+  "globalDependencies": [
+    "tsconfig.base.json",
+    "tsconfig.node.json",
+    "tsdown.config.base.ts",
+    "vitest.config.base.ts",
+    "typings/**"
+  ],
+  "globalPassThroughEnv": ["CI", "NODE_OPTIONS"],
+  "tasks": {
+    "@alienfast/common#test": {
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/*/src/**"],
+      "outputs": []
+    },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "check-types": {
+      "dependsOn": ["transit"],
+      "outputs": []
+    },
+    "test": {
+      "dependsOn": ["transit"],
+      "outputs": []
+    },
+    "transit": {
+      "dependsOn": ["^transit"]
+    }
+  },
+  "ui": "tui"
+}

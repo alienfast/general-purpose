@@ -1,0 +1,20 @@
+// Icons must size via MUI's named fontSize prop (small/medium/large/inherit), never raw px in sx. Biome GritQL is NOT type-aware, so
+// icon elements are matched by NAME: the *Outlined/*Rounded/*Sharp/*TwoTone variants plus the in-use base
+// icons. It under-matches uncommon base icons by design (doc + review cover those), and the suffix match can in
+// principle false-positive on a NON-icon component named *Outlined/etc. — catching new icons outweighs that rare risk. Only inline `sx={{ fontSize: N }}` is seen — a raw px hoisted into
+// a referenced const/style escapes (review covers those). Biome regex `<:` is a FULL-string match, so patterns are whole-anchored.
+// More GritQL gotchas (canonical reference for all plugins here): use non-capturing `(?:...)` — capture groups bind as
+// metavars ("matched N variables, but expected 0"); a `=>` rewrite is diagnostic-only and `biome --write` won't apply it
+// (2.5.0), so a plugin can't be a codemod — use a tsx/TS-compiler script instead. A JSX attribute pattern (`name=$_`)
+// does not parse and a metavar can't bind inside a string attribute value — to catch a key as sx entry + expression
+// prop + string prop at once, match the BARE identifier token inside the opening tag (see no-typo-style-override).
+// See .claude/rules/mui-icon.md.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`<$icon $props />` as $node where {
+  $icon <: r"(?:[A-Z][A-Za-z]*(?:Outlined|Rounded|Sharp|TwoTone)|Check|VerifiedUser|Star|Close|Info|Edit)",
+  $props <: contains `fontSize: $v` where { $v <: r"[0-9]+" },
+  register_diagnostic(span=$node, severity="error", message="Icon fontSize must be a named token (small/medium/large/inherit), not raw px in sx. See .claude/rules/mui-icon.md.")
+}

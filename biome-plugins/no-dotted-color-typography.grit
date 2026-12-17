@@ -1,0 +1,64 @@
+// MUI 9's Typography styles its `color` prop only by variant matching: a palette entry with a string `main` (`primary`, `error`, a custom palette key,
+// …) or a `text` + capitalized text key (`textPrimary`, `textSecondary`, `textDisabled`), read from MUI's Typography.js.
+// Any other string — a dotted palette path such as `text.secondary` or `primary.main`, or a palette key without a string `main` such as `grey` — matches
+// no variant, emits no color, and the text renders in its parent's color with no type or runtime error (the prop type accepts any string).
+// Measured in headless Chromium inside a parent with an explicit color, on a typo component:
+//   color="primary"           -> the palette's primary main
+//   color="textSecondary"     -> rgba(0, 0, 0, 0.63)
+//   color="text.secondary"    -> the parent's color
+//   color="primary.main"      -> the parent's color
+//   sx={{ color: 'text.secondary' }} -> rgba(0, 0, 0, 0.63)
+// Fix: `color="textSecondary"` / `color="primary"`, or an `sx` color (which does resolve dotted paths) for a token with no color-prop equivalent
+// such as `grey.500`. See .claude/rules/mui-typo.md.
+//
+// Matched: the typo components (H1-6, Subtitle1/2, B1/B2, P, Caption, Overline, Span, Strong, Em, Monospace), a raw `Typography` and
+// `DialogContentText` (its root is a Typography given `color: "textSecondary"` before the props spread, per DialogContentText.js, so a caller's
+// value replaces the working default). In the element's own attributes, a `color` that is a string literal, or an expression holding a string literal
+// as a value (`color={cond ? 'a.b' : undefined}`, `color={x ?? 'a.b'}`, `color={'a.b' as const}`, a template literal), of either form:
+//   - a dotted path, `word.word`;
+//   - one of the single words `disabled`, `action`, `grey`, `divider`, `default`, `common`, `background`: none is a palette entry with a string
+//     `main` nor a `text*` key in the default theme (checked against a created theme), so each matches no variant. A known-trap list, not an allowlist.
+// Also matched: a `ListItemText` whose `slotProps` primary/secondary object holds a `color` key of either form outside an `sx`. The secondary slot's
+// Typography is rendered with `color: "textSecondary"` before the slotProps spread (ListItemText.js), so a bad value there replaces that default;
+// the primary slot has no color default, so a bad value there inherits. The slot arm needs the slot object to hold no nested braces, so a slot
+// that also carries an `sx` object escapes.
+//
+// Deliberately NOT matched:
+//   - Link, which routes a non-variant color into sx (`<Link color="warning.contrastText">` renders correctly);
+//   - `sx` color pairs, which resolve dotted paths (that is the fix);
+//   - `inherit`, which behaves as inherit by construction;
+//   - an element passed as a prop value of a typo component (`title={<Link color="a.b">}`): only the element's own attributes are read;
+//   - a string literal that is a comparison operand or a call argument rather than a value (`color={kind === 'default' ? 'primary' : 'inherit'}`),
+//     and a value held in a variable;
+//   - paths of three or more segments, and keys with a hyphen or underscore — the segments are `[a-zA-Z]+` and `[a-zA-Z0-9]+`;
+//   - aliased imports — matched by element name, not type-aware, so `P` never matches `Paper` but an aliased `B2` is missed, the same
+//     caveat as the other JSX plugins.
+// The file name predates the single-word list. Error severity.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<$tag $props />`,
+  `<$tag $props>$_</$tag>`
+} as $node where {
+  or {
+    and {
+      $tag <: r"(?:H[1-6]|Subtitle[12]|B[12]|P|Caption|Overline|Span|Strong|Em|Monospace|Typography|DialogContentText)",
+      $props <: some or {
+        r"color=(?:\"(?:[a-zA-Z]+\.[a-zA-Z0-9]+|disabled|action|grey|divider|default|common|background)\"|'(?:[a-zA-Z]+\.[a-zA-Z0-9]+|disabled|action|grey|divider|default|common|background)')",
+        `color={$v}` where {
+          $v <: r"(?s)(?:.*(?:\?\?|\|\||&&|\?|:))?\s*['`](?:[a-zA-Z]+\.[a-zA-Z0-9]+|disabled|action|grey|divider|default|common|background)['`]\s*(?:$|:|\)|as\b|satisfies\b).*"
+        }
+      },
+      register_diagnostic(span=$node, severity="error", message="A dotted palette path (text.secondary, primary.main) or a non-palette word (disabled, action, grey, divider, default, common, background) in a typo component's color prop matches no Typography variant, so the text silently inherits its parent's color. Use color='textSecondary' / color='primary', or an sx color for a token with no color-prop equivalent. See .claude/rules/mui-typo.md.")
+    },
+    and {
+      $tag <: r"ListItemText",
+      $props <: some `slotProps={$v}` where {
+        $v <: contains r"(?:primary|secondary):\s*\{[^{}]*\bcolor:\s*['\"`](?:[a-zA-Z]+\.[a-zA-Z0-9]+|disabled|action|grey|divider|default|common|background)['\"`][^{}]*\}"
+      },
+      register_diagnostic(span=$node, severity="error", message="A dotted palette path or non-palette word (disabled, action, grey, divider, default, common, background) as a ListItemText slot's color matches no Typography variant, so the slot silently inherits its parent's color. Use 'textSecondary' / a palette name, or an sx color for a token with no color-prop equivalent. See .claude/rules/mui-typo.md.")
+    }
+  }
+}

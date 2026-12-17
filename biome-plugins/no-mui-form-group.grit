@@ -1,0 +1,29 @@
+// Hand-rolled MUI form-field groups (`<FormGroup>`/`<FormLabel>` from @mui/material) belong in @alienfast/form's
+// SelectionGroup / RadioGroup, which own the labeled-group layout, schema-driven validation, and helper text.
+// A raw `<FormGroup>`/`<FormLabel>` is the tell of a form-field group built outside @alienfast/form — the anomaly this
+// guards against. See .claude/rules/form.md.
+//
+// Error severity: convert to `<SelectionGroup label=…>` (or fold the label into a @alienfast/form RadioGroup). The @alienfast/form
+// wrappers (packages/form/src/selection/**) render these legitimately and are exempted in biome.jsonc overrides. A genuine non-form use takes a `// biome-ignore lint/plugin:`.
+//
+// Scope: narrow on purpose. `FormGroup`/`FormLabel` exist ONLY to build a labeled field group, so they have near-zero
+// legitimate non-form use — unlike `Checkbox`/`Select`/`TextField`, which are common in list-selection/filter/imperative
+// UI and would false-positive under a blanket ban. The real tell (a form-model-collecting surface built with raw MUI +
+// manual state) is a data-flow property GritQL can't see, so that stays a review rule (form.md).
+//
+// Not type-aware (GritQL): matches `<FormGroup>`/`<FormLabel>` by element name, so an aliased import is missed — same
+// caveat as the other JSX plugins.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<FormGroup $props />`,
+  `<FormGroup $props>$_</FormGroup>`,
+  `<FormGroup>$_</FormGroup>`,
+  `<FormLabel $props />`,
+  `<FormLabel $props>$_</FormLabel>`,
+  `<FormLabel>$_</FormLabel>`
+} as $node where {
+  register_diagnostic(span=$node, severity="error", message="Use @alienfast/form's SelectionGroup / RadioGroup instead of a raw MUI <FormGroup>/<FormLabel> — hand-rolling a form-field group bypasses schema validation and helper-text layout. See .claude/rules/form.md.")
+}

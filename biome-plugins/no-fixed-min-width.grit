@@ -1,0 +1,31 @@
+// A fixed pixel minWidth of 100+ in an `sx` prop is a reflow hazard: it forces a floor the content can't shrink
+// below, so on a narrow viewport (a fullScreen-on-mobile dialog, a stacked list card) it overflows horizontally
+// instead of reflowing. Sizing is the wrapper/grid's job: a dialog's desktop width is the `<Dialog minWidth="sm|md">`
+// breakpoint prop (which still goes fullScreen on mobile), a column's width is a responsive `<Item size={{ xs, sm }}>`,
+// and a fill is `width: 1`. A hundreds-of-px minWidth is the exception that must justify itself, not the default reach.
+// See .claude/rules/mui-layout.md and .claude/rules/mui-dialog.md.
+//
+// Scoped to values INSIDE an `sx={...}` attribute, so a `minWidth` key in a plain data object (a MUI Table column
+// def, `{ id, label, minWidth: 170 }`) is not matched. The threshold is 3+ digits (>= 100): sub-100 fixed widths are
+// the legitimately-fixed icon / action columns (`minWidth: 28`) and are left alone; the reflow bugs live in the
+// 150-400+ range. Responsive object forms (`minWidth: { xs: 100, sm: 400 }`) escape by construction — the outer
+// value is an object, and the inner `sm: 400` key is not `minWidth`. The value regex is full-string (GritQL `<:`
+// semantics, whole-anchored), so a const reference (`minWidth: DRAWER_WIDTH`) or a quoted-px string
+// (`minWidth: '400px'`) escapes — review covers those, and a genuinely-needed fixed width takes a
+// `// biome-ignore lint/plugin:` with rationale (that IS the exception). `minHeight` (no horizontal overflow) and
+// `width` / `maxWidth` (cap or set, still shrinkable) are deliberately out of scope for v1. Registered via an
+// overrides[].plugins entry in biome.jsonc so it can exempt the style-guide showcase (raw-MUI Table examples
+// legitimately use a fixed minWidth) Same GritQL gotchas as the sibling sx plugins — see
+// no-icon-sx-fontsize.grit for the canonical notes; one diagnostic per sx attribute (first match in document order).
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`sx={$sx}` where {
+  $sx <: contains `$key: $value` where {
+    $key <: r"minWidth",
+    $value <: r"[0-9]{3,}" as $literal where {
+      register_diagnostic(span=$literal, severity="error", message="Fixed px minWidth (>= 100) in sx doesn't reflow — it forces a floor the content can't shrink below, so it overflows narrow viewports. Size dialogs via the <Dialog minWidth='sm|md'> wrapper prop (fullScreen on mobile), columns via responsive <Item size={{ xs, sm }}>, fill via width: 1. A genuinely-needed fixed width takes a biome-ignore with rationale. See .claude/rules/mui-layout.md.")
+    }
+  }
+}

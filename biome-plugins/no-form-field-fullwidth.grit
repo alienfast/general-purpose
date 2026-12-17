@@ -1,0 +1,22 @@
+// `@alienfast/form` fields render full-width by default (`TextBase` defaults `fullWidth = true`; `AutoComplete`'s input
+// inherits it), so `fullWidth` / `fullWidth={true}` on one of them merely restates the default — cruft. Only
+// `fullWidth={false}` carries information, so it's left alone. See .claude/rules/mui-sx.md.
+//
+// Error severity: drop the redundant `fullWidth`, don't suppress. Keyed on the field element NAMES, so it
+// under-matches an aliased import and can't confirm the element is a `@alienfast/form` field — same not-type-aware
+// caveat as the other JSX plugins. `Select` is deliberately EXCLUDED: MUI's `<Select>` shares the name and its
+// `fullWidth` IS meaningful (MUI Select is not full-width by default), so flagging it would be a false positive.
+// The listed names (`Text`/`Num`/`Money`/`ChipInput`/`DateText`/`AutoComplete`) have no MUI collision.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<$field $props />`,
+  `<$field $props>$_</$field>`
+} as $node where {
+  $field <: r"(?:Text|Num|Money|ChipInput|DateText|AutoComplete)",
+  $props <: contains `fullWidth`,
+  $props <: not contains `fullWidth={false}`,
+  register_diagnostic(span=$node, severity="error", message="@alienfast/form fields are full-width by default — drop the redundant fullWidth (only fullWidth={false} carries information). See .claude/rules/mui-sx.md.")
+}

@@ -1,0 +1,16 @@
+amount: Amount
+bar: Bar
+colorAutoComplete: Color (AutoComplete)
+count: Count
+definition: Definition
+email: Email
+end_date: End date
+foo: Foo
+form:
+  text:
+    hint: i18n hint works
+    label: i18n namespaced label works
+    placeholder: i18n placeholder works
+password: Password
+word: Word
+workPhone: Work phone

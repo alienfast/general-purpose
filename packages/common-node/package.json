@@ -1,0 +1,156 @@
+{
+  "author": "AlienFast, LLC",
+  "bin": {
+    "gcrAddTag": "./dist/bin/gcrAddTag.js",
+    "gcrCleanup": "./dist/bin/gcrCleanup.js"
+  },
+  "dependencies": {
+    "@alienfast/find-monorepo-root": "^2.0.0",
+    "@dotenvx/dotenvx": "^2.28.0",
+    "chalk": "^6.0.0",
+    "clean-package": "^2.2.0",
+    "date-fns": "^4.4.0",
+    "del": "^9.0.0",
+    "execa": "^10.0.1",
+    "findup-sync": "^5.0.0",
+    "glob-all": "^3.3.1",
+    "i18next": "^27.0.0",
+    "js-yaml": "^5.4.2",
+    "lodash-es": "^4.18.1",
+    "strip-json-comments": "^5.0.3",
+    "yargs": "^18.1.0"
+  },
+  "devDependencies": {
+    "@alienfast/logger": "^12.1.9",
+    "@alienfast/logger-node": "^12.1.9",
+    "@types/findup-sync": "^4.0.5",
+    "@types/js-yaml": "^4.0.9",
+    "@types/lodash-es": "^4",
+    "@types/node": "26.6.11",
+    "@types/yargs": "^17.0.35",
+    "tsdown": "^0.23.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  },
+  "exports": {
+    "./assertEnvVariable": {
+      "@alienfast/source": "./src/assertEnvVariable.ts",
+      "default": "./dist/assertEnvVariable.js",
+      "types": "./dist/assertEnvVariable.d.ts"
+    },
+    "./BaseShell": {
+      "@alienfast/source": "./src/BaseShell.ts",
+      "default": "./dist/BaseShell.js",
+      "types": "./dist/BaseShell.d.ts"
+    },
+    "./File": {
+      "@alienfast/source": "./src/File.ts",
+      "default": "./dist/File.js",
+      "types": "./dist/File.d.ts"
+    },
+    "./Git": {
+      "@alienfast/source": "./src/Git.ts",
+      "default": "./dist/Git.js",
+      "types": "./dist/Git.d.ts"
+    },
+    "./gcr/categorizeCleanup": {
+      "@alienfast/source": "./src/gcr/categorizeCleanup.ts",
+      "default": "./dist/gcr/categorizeCleanup.js",
+      "types": "./dist/gcr/categorizeCleanup.d.ts"
+    },
+    "./gcr/createDateComparator": {
+      "@alienfast/source": "./src/gcr/createDateComparator.ts",
+      "default": "./dist/gcr/createDateComparator.js",
+      "types": "./dist/gcr/createDateComparator.d.ts"
+    },
+    "./gcr/Gcr": {
+      "@alienfast/source": "./src/gcr/Gcr.ts",
+      "default": "./dist/gcr/Gcr.js",
+      "types": "./dist/gcr/Gcr.d.ts"
+    },
+    "./gcr/PackageVersion": {
+      "@alienfast/source": "./src/gcr/PackageVersion.ts",
+      "default": "./dist/gcr/PackageVersion.js",
+      "types": "./dist/gcr/PackageVersion.d.ts"
+    },
+    "./gcr/resolveLastTagCommitDates": {
+      "@alienfast/source": "./src/gcr/resolveLastTagCommitDates.ts",
+      "default": "./dist/gcr/resolveLastTagCommitDates.js",
+      "types": "./dist/gcr/resolveLastTagCommitDates.d.ts"
+    },
+    "./i18n/createI18nResources": {
+      "@alienfast/source": "./src/i18n/createI18nResources.ts",
+      "default": "./dist/i18n/createI18nResources.js",
+      "types": "./dist/i18n/createI18nResources.d.ts"
+    },
+    "./isCI": {
+      "@alienfast/source": "./src/isCI.ts",
+      "default": "./dist/isCI.js",
+      "types": "./dist/isCI.d.ts"
+    },
+    "./isDeveloperMode": {
+      "@alienfast/source": "./src/isDeveloperMode.ts",
+      "default": "./dist/isDeveloperMode.js",
+      "types": "./dist/isDeveloperMode.d.ts"
+    },
+    "./isOsx": {
+      "@alienfast/source": "./src/isOsx.ts",
+      "default": "./dist/isOsx.js",
+      "types": "./dist/isOsx.d.ts"
+    },
+    "./isReleasableBranch": {
+      "@alienfast/source": "./src/isReleasableBranch.ts",
+      "default": "./dist/isReleasableBranch.js",
+      "types": "./dist/isReleasableBranch.d.ts"
+    },
+    "./loadProjectEnv": {
+      "@alienfast/source": "./src/loadProjectEnv.ts",
+      "default": "./dist/loadProjectEnv.js",
+      "types": "./dist/loadProjectEnv.d.ts"
+    },
+    "./Npm": {
+      "@alienfast/source": "./src/Npm.ts",
+      "default": "./dist/Npm.js",
+      "types": "./dist/Npm.d.ts"
+    },
+    "./package.json": "./package.json",
+    "./resolveAppVersion": {
+      "@alienfast/source": "./src/resolveAppVersion.ts",
+      "default": "./dist/resolveAppVersion.js",
+      "types": "./dist/resolveAppVersion.d.ts"
+    },
+    "./resolveEnv": {
+      "@alienfast/source": "./src/resolveEnv.ts",
+      "default": "./dist/resolveEnv.js",
+      "types": "./dist/resolveEnv.d.ts"
+    },
+    "./resolveEnvOverrides": {
+      "@alienfast/source": "./src/resolveEnvOverrides.ts",
+      "default": "./dist/resolveEnvOverrides.js",
+      "types": "./dist/resolveEnvOverrides.d.ts"
+    },
+    "./wait": {
+      "@alienfast/source": "./src/wait.ts",
+      "default": "./dist/wait.js",
+      "types": "./dist/wait.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "license": "UNLICENSED",
+  "name": "@alienfast/common-node",
+  "peerDependencies": {
+    "@alienfast/logger": "*",
+    "@alienfast/logger-node": "*"
+  },
+  "private": true,
+  "scripts": {
+    "build": "tsdown",
+    "check-types": "tsc --noEmit",
+    "test": "NOLOG=true vitest run"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "version": "0.0.0"
+}

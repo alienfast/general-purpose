@@ -1,0 +1,38 @@
+// Story and play-helper code takes its interaction APIs from `storybook/test` only. The orphaned-play guard (`orphanedPlayGuard`, installed by the Storybook vitest setup) patches the objects
+// `storybook/test` exports, so `uninstrumentedUserEvent` and a direct `@testing-library/user-event` or `@testing-library/dom` import act on a story after its
+// play timed out. The reason and the guard are in .claude/rules/storybook.md. Scoped to non-test source under `packages/*/src/**` by the
+// override in biome.jsonc (jsdom `*.test.ts(x)` units import `@testing-library/*` legitimately); error severity (regression guard).
+//
+// Syntactic: it matches the module source of a static import, an `export … from` re-export, a `require()` call, an `import x = require()` and a dynamic
+// `import()` with a literal specifier (the package or any subpath of it), and the name `uninstrumentedUserEvent` in the clause text of an import or re-export
+// from `storybook/test`. A top-level `import type` / `export type` is erased at build and is not flagged. A specifier held in a variable, a namespace
+// import (`import * as t from 'storybook/test'; t.uninstrumentedUserEvent`) and a combined default-and-named import (`import x, { y } from '…'`, from any
+// source) are not seen. A regex matches the whole node text, hence the dot-all `.*`
+// around the name (a long specifier list wraps across lines) and the quote-wildcards around the source.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `import $clause from $source` where {
+    or {
+      $source <: r"^.@testing-library/(?:user-event|dom)(?:/.*)?.$",
+      and { $source <: r"^.storybook/test.$", $clause <: r"(?s:.*)uninstrumentedUserEvent(?s:.*)" }
+    }
+  },
+  `import $source` where $source <: r"^.@testing-library/(?:user-event|dom)(?:/.*)?.$",
+  `export * from $source` where $source <: r"^.@testing-library/(?:user-event|dom)(?:/.*)?.$",
+  `export * as $_ from $source` where $source <: r"^.@testing-library/(?:user-event|dom)(?:/.*)?.$",
+  `export { $clause } from $source` where {
+    or {
+      $source <: r"^.@testing-library/(?:user-event|dom)(?:/.*)?.$",
+      and { $source <: r"^.storybook/test.$", $clause <: r"(?s:.*)uninstrumentedUserEvent(?s:.*)" }
+    }
+  },
+  `require($source)` where $source <: r"^.@testing-library/(?:user-event|dom)(?:/.*)?.$",
+  `import $_ = require($source)` where $source <: r"^.@testing-library/(?:user-event|dom)(?:/.*)?.$",
+  `import($source)` where $source <: r"^.@testing-library/(?:user-event|dom)(?:/.*)?.$"
+} as $node where {
+  $node <: not r"^(?:import|export)\s+type\b(?s:.*)",
+  register_diagnostic(span=$node, severity="error", message="A timed-out play's interactions are stopped only through storybook/test: import userEvent and the queries from 'storybook/test' (never uninstrumentedUserEvent, @testing-library/user-event or @testing-library/dom). See .claude/rules/storybook.md.")
+}

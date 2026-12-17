@@ -1,0 +1,15 @@
+// Icons whose color maps to a palette `*.main` must use the `color` prop, not sx. `color="primary"` resolves
+// to primary.main, etc. (color/secondary/error/info/success/warning). Palette slots with NO prop equivalent
+// (text.secondary, divider, grey.*, *.dark/*.light) legitimately stay in sx — this rule only flags `*.main`.
+// Same name-matching + full-match-regex caveats as no-icon-sx-fontsize.grit. See .claude/rules/mui-icon.md.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`<$icon $props />` as $node where {
+  $icon <: r"(?:[A-Z][A-Za-z]*(?:Outlined|Rounded|Sharp|TwoTone)|Check|VerifiedUser|Star|Close|Info|Edit)",
+  $props <: contains `color: $c` where {
+    $c <: r"'(?:primary|secondary|error|info|success|warning)\.main'"
+  },
+  register_diagnostic(span=$node, severity="error", message="Icon color that maps to a palette *.main must use the color prop (e.g. color='primary'), not sx. See .claude/rules/mui-icon.md.")
+}

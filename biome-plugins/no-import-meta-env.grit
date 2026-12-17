@@ -1,0 +1,15 @@
+// `import.meta.env` is Vite-specific — Turbopack does not populate it and crashes at runtime
+// (`__TURBOPACK__import$2e$meta__.env is undefined`), so a library consumed by Next.js cannot rely on it. Shared packages must read `process.env`
+// instead: DEV → `process.env.NODE_ENV !== 'production'`, PROD → `=== 'production'`, others → same name on
+// process.env.
+//
+// Error severity: switch to `process.env`, don't suppress. Matches the `import.meta.env` member access itself, so
+// it also flags `import.meta.env.DEV`; other `import.meta` members (`import.meta.url`, `import.meta.glob`) and any
+// `ImportMeta` type declaration are not `import.meta.env` accesses and are not matched.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`import.meta.env` as $node where {
+  register_diagnostic(span=$node, severity="error", message="import.meta.env is Vite-only and crashes under Turbopack — use process.env (DEV → process.env.NODE_ENV !== 'production').")
+}

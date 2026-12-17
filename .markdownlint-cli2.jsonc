@@ -1,0 +1,14 @@
+{
+  // One config for the CLI (check-markdown) and editor extensions: the extension does not read a separate ignore file, only the `ignores` below.
+  "config": {
+    "default": true,
+    // MD013 (line-length): prose wraps at about 160, not 80.
+    "MD013": false,
+    // MD024 (no-duplicate-heading), siblings_only: repeated section names under different parents stay legal; a duplicate under the same parent is the bug.
+    "MD024": { "siblings_only": true },
+    // MD060 (table-column-style) has no auto-fixer, so `--fix` can never repair it; purely cosmetic.
+    "MD060": false
+  },
+  // No `globs` key on purpose: invocations pass their own targets, so explicit-file runs stay scoped while ignores still apply.
+  "ignores": ["**/node_modules/**", "**/CHANGELOG.md", "**/dist/**", "tmp/**"]
+}

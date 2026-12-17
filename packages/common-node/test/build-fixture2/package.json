@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "@material-ui/core": "^4.12.4"
+  },
+  "devDependencies": {
+    "@acme/build": "^2.0.17"
+  },
+  "license": "UNLICENSED",
+  "name": "@acme/build-fixture2",
+  "optionalDependencies": {
+    "@acme/ui": "^7.0.42"
+  },
+  "private": true,
+  "version": "1.0.1"
+}

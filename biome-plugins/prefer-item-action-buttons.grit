@@ -1,0 +1,28 @@
+// A row's action cluster (`ActionButtons`, `@alienfast/ui/list/ActionButtons`) always hangs in its own trailing
+// `<Item size="auto">`. That pairing is packaged as `ItemActionButtons` (`@alienfast/ui/list/ItemActionButtons`), which
+// forwards every ActionButtons prop to the cluster (action mode `name` + `buckets={[...]}` and spacer mode `buckets={2}` or
+// `buckets={[1, 2]}` with no `name`, plus `sx`, which reaches `<ActionButtons>` — never the wrapping `<Item>`), and adds:
+//   - `corner` → floats the cluster into the mobile card's top-right corner (pass the row's reflow breakpoint).
+//     It is the only prop that touches the `<Item>`, whose `size="auto"` and blur-guard are otherwise fixed, so an
+//     actions cell needing its own `<Item>` styling (`alignSelf`, a custom `onBlur`) is a deviation — see below;
+//   - and conditional actions go in `buckets` (an empty `buckets` renders nothing but keeps the column spacer),
+//     NOT an outer `{cond && <ActionButtons/>}` or a bare cluster dropped straight into a `<Container>`/`<Stack>`.
+//
+// So a bare `<ActionButtons>` is banned outright — reach for `<ItemActionButtons>`. This drives every call site to
+// one shape instead of drift (Items with ad-hoc `sx`, missing Items, external conditionals). A genuinely-exceptional
+// placement that `ItemActionButtons` can't express — an actions cell with its own `onBlur` guard, or the element assigned to a variable — takes a
+// `// biome-ignore lint/plugin:` with rationale. The one sanctioned render is inside `ItemActionButtons.tsx` itself
+// (biome-ignored there). See .claude/rules/mui-list.md.
+//
+// Error severity: convert to `<ItemActionButtons>` or biome-ignore. Not type-aware (GritQL matches by element
+// name), so an aliased `<ActionButtons>` import is missed — the same caveat as the other JSX plugins.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<ActionButtons $_ />`,
+  `<ActionButtons $_></ActionButtons>`
+} as $node where {
+  register_diagnostic(span=$node, severity="error", message="Use <ItemActionButtons> (@alienfast/ui/list/ItemActionButtons), not a bare <ActionButtons> — it wraps the cluster in the standard trailing <Item size='auto'> and forwards all props to the cluster (`corner` for mobile top-right, conditional actions via `buckets`). A genuine non-Item placement, or an actions cell needing its own <Item> styling, takes a biome-ignore. See .claude/rules/mui-list.md.")
+}

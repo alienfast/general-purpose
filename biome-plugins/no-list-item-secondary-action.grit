@@ -1,0 +1,22 @@
+// MUI deprecated the `<ListItemSecondaryAction>` element in favor of the `secondaryAction` PROP on `<ListItem>`
+// (`<ListItem secondaryAction={<IconButton …/>}>`). The element version absolutely-positions its children over
+// the row, which breaks padding math and hover targets — the prop reserves the space properly. When the row is a
+// `ListItemButton`, wrap it: `<ListItem secondaryAction={…}><ListItemButton>…</ListItemButton></ListItem>`.
+// See .claude/rules/deprecation.md (Common MUI deprecations).
+//
+// Biome can't see MUI's `@deprecated` JSDoc (GritQL is not type-aware), so this element ban is the lint-time
+// stand-in for the IDE strikethrough. Matched by element NAME — distinctive enough that no non-MUI collision
+// exists here; an aliased import is missed (same caveat as the other JSX plugins). The one in-tree reference is a
+// CSS class string (`.MuiListItemSecondaryAction-root` in packages/ui/src/list/elements.tsx), which is not a JSX
+// element and does not match. Error severity: no in-tree violations (regression guard).
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<ListItemSecondaryAction $props />`,
+  `<ListItemSecondaryAction $props>$_</ListItemSecondaryAction>`,
+  `<ListItemSecondaryAction>$_</ListItemSecondaryAction>`
+} as $node where {
+  register_diagnostic(span=$node, severity="error", message="<ListItemSecondaryAction> is deprecated — use the secondaryAction prop on <ListItem> (wrapping ListItemButton inside the ListItem when the row is clickable). See .claude/rules/deprecation.md.")
+}

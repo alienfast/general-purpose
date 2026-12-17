@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "customConditions": []
+  },
+  "display": "Build: workspace imports resolve to the built declarations of the packages this one depends on",
+  "extends": "./tsconfig.json"
+}

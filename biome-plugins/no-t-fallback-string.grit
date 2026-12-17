@@ -1,0 +1,18 @@
+// A translation key is the source of truth — never pass an inline fallback default as the 2nd argument to `t()`.
+// `t('restartWizard', 'Restart Wizard')` duplicates the YML string and hides missing-key bugs (Storybook shows a
+// missing key as its raw path; a fallback silently papers over it). Add the key to the YML instead.
+// See .claude/rules/i18n.md.
+//
+// Matches ONLY a two-arg call whose BOTH args are string literals, so the legitimate interpolation/options forms
+// stay legal: `t('key', { ns: 'x' })`, `t('key', { count })` (2nd arg is an object, unmatched) and `t('key')`
+// (one arg, unmatched). Keys on the identifier `t`, so a differently-named translator or an aliased import is
+// missed — same not-type-aware caveat as the other plugins.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`t($key, $fallback)` as $node where {
+  $key <: r"['\"][^'\"]*['\"]",
+  $fallback <: r"['\"][^'\"]*['\"]",
+  register_diagnostic(span=$node, severity="error", message="Don't pass an inline fallback string as the 2nd arg to t() — the YML key is the source of truth. Add the key to the YML and call t('key') alone. See .claude/rules/i18n.md.")
+}

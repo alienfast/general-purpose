@@ -1,0 +1,333 @@
+{
+  "author": "AlienFast, LLC",
+  "dependencies": {
+    "@alienfast/common": "workspace:*",
+    "@alienfast/ui": "workspace:*",
+    "@alienfast/validation": "workspace:*",
+    "@hello-pangea/dnd": "^18.0.1",
+    "@types/warning": "^3.0.4",
+    "dayjs": "^1.11.23",
+    "final-form": "^5.0.1",
+    "final-form-arrays": "^4.0.1",
+    "libphonenumber-js": "^1.13.13",
+    "react-final-form": "^7.0.1",
+    "react-number-format": "^5.4.5",
+    "type-fest": "^6.0.0",
+    "warning": "^4.0.3"
+  },
+  "devDependencies": {
+    "@alienfast/logger": "^12.1.9",
+    "@alienfast/storybook-addon-form": "^4.0.1",
+    "@apollo/client": "^4.3.0",
+    "@emotion/css": "^11.13.5",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "9.6.0",
+    "@mui/material": "9.6.0",
+    "@mui/x-date-pickers": "9.19.0",
+    "@storybook/nextjs-vite": "^11.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.0",
+    "i18next": "^27.0.0",
+    "jsdom": "^31.0.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-i18next": "^18.0.0",
+    "storybook": "^11.0.0",
+    "tsdown": "^0.23.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  },
+  "exports": {
+    "./auto-complete": {
+      "@alienfast/source": "./src/auto-complete/index.ts",
+      "default": "./dist/auto-complete/index.js",
+      "types": "./dist/auto-complete/index.d.ts"
+    },
+    "./Cancel": {
+      "@alienfast/source": "./src/Cancel.tsx",
+      "default": "./dist/Cancel.js",
+      "types": "./dist/Cancel.d.ts"
+    },
+    "./Checkbox": {
+      "@alienfast/source": "./src/selection/Checkbox.tsx",
+      "default": "./dist/selection/Checkbox.js",
+      "types": "./dist/selection/Checkbox.d.ts"
+    },
+    "./ChipInput": {
+      "@alienfast/source": "./src/text/ChipInput.tsx",
+      "default": "./dist/text/ChipInput.js",
+      "types": "./dist/text/ChipInput.d.ts"
+    },
+    "./ControlConfig": {
+      "@alienfast/source": "./src/ControlConfig.ts",
+      "default": "./dist/ControlConfig.js",
+      "types": "./dist/ControlConfig.d.ts"
+    },
+    "./coercion": {
+      "@alienfast/source": "./src/coercion/index.ts",
+      "default": "./dist/coercion/index.js",
+      "types": "./dist/coercion/index.d.ts"
+    },
+    "./date": {
+      "@alienfast/source": "./src/date/index.ts",
+      "default": "./dist/date/index.js",
+      "types": "./dist/date/index.d.ts"
+    },
+    "./date/useDateField": {
+      "@alienfast/source": "./src/date/useDateField.ts",
+      "default": "./dist/date/useDateField.js",
+      "types": "./dist/date/useDateField.d.ts"
+    },
+    "./dnd": {
+      "@alienfast/source": "./src/dnd/index.ts",
+      "default": "./dist/dnd/index.js",
+      "types": "./dist/dnd/index.d.ts"
+    },
+    "./Form": {
+      "@alienfast/source": "./src/Form.tsx",
+      "default": "./dist/Form.js",
+      "types": "./dist/Form.d.ts"
+    },
+    "./FormContext": {
+      "@alienfast/source": "./src/FormContext.ts",
+      "default": "./dist/FormContext.js",
+      "types": "./dist/FormContext.d.ts"
+    },
+    "./ffPropsAreEqual": {
+      "@alienfast/source": "./src/ffPropsAreEqual.ts",
+      "default": "./dist/ffPropsAreEqual.js",
+      "types": "./dist/ffPropsAreEqual.d.ts"
+    },
+    "./Hidden": {
+      "@alienfast/source": "./src/Hidden.tsx",
+      "default": "./dist/Hidden.js",
+      "types": "./dist/Hidden.d.ts"
+    },
+    "./hasErrors": {
+      "@alienfast/source": "./src/hasErrors.ts",
+      "default": "./dist/hasErrors.js",
+      "types": "./dist/hasErrors.d.ts"
+    },
+    "./internal/createScrollToErrorDecorator": {
+      "@alienfast/source": "./src/internal/createScrollToErrorDecorator.tsx",
+      "default": "./dist/internal/createScrollToErrorDecorator.js",
+      "types": "./dist/internal/createScrollToErrorDecorator.d.ts"
+    },
+    "./internal/ffShouldComponentUpdate": {
+      "@alienfast/source": "./src/internal/ffShouldComponentUpdate.ts",
+      "default": "./dist/internal/ffShouldComponentUpdate.js",
+      "types": "./dist/internal/ffShouldComponentUpdate.d.ts"
+    },
+    "./internal/NumberInput": {
+      "@alienfast/source": "./src/internal/NumberInput.tsx",
+      "default": "./dist/internal/NumberInput.js",
+      "types": "./dist/internal/NumberInput.d.ts"
+    },
+    "./internal/TextBase": {
+      "@alienfast/source": "./src/internal/TextBase.tsx",
+      "default": "./dist/internal/TextBase.js",
+      "types": "./dist/internal/TextBase.d.ts"
+    },
+    "./ListSearch": {
+      "@alienfast/source": "./src/auto-complete/ListSearch.tsx",
+      "default": "./dist/auto-complete/ListSearch.js",
+      "types": "./dist/auto-complete/ListSearch.d.ts"
+    },
+    "./locales/*": "./locales/*",
+    "./Money": {
+      "@alienfast/source": "./src/number/Money.tsx",
+      "default": "./dist/number/Money.js",
+      "types": "./dist/number/Money.d.ts"
+    },
+    "./mutators": {
+      "@alienfast/source": "./src/mutators.ts",
+      "default": "./dist/mutators.js",
+      "types": "./dist/mutators.d.ts"
+    },
+    "./Num": {
+      "@alienfast/source": "./src/number/Num.tsx",
+      "default": "./dist/number/Num.js",
+      "types": "./dist/number/Num.d.ts"
+    },
+    "./omitControlConfig": {
+      "@alienfast/source": "./src/omitControlConfig.ts",
+      "default": "./dist/omitControlConfig.js",
+      "types": "./dist/omitControlConfig.d.ts"
+    },
+    "./Password": {
+      "@alienfast/source": "./src/text/Password.tsx",
+      "default": "./dist/text/Password.js",
+      "types": "./dist/text/Password.d.ts"
+    },
+    "./Percentage": {
+      "@alienfast/source": "./src/number/Percentage.tsx",
+      "default": "./dist/number/Percentage.js",
+      "types": "./dist/number/Percentage.d.ts"
+    },
+    "./Phone": {
+      "@alienfast/source": "./src/phone/Phone.tsx",
+      "default": "./dist/phone/Phone.js",
+      "types": "./dist/phone/Phone.d.ts"
+    },
+    "./package.json": "./package.json",
+    "./pickUseFieldConfig": {
+      "@alienfast/source": "./src/pickUseFieldConfig.ts",
+      "default": "./dist/pickUseFieldConfig.js",
+      "types": "./dist/pickUseFieldConfig.d.ts"
+    },
+    "./pickUseValidatorConfig": {
+      "@alienfast/source": "./src/pickUseValidatorConfig.ts",
+      "default": "./dist/pickUseValidatorConfig.js",
+      "types": "./dist/pickUseValidatorConfig.d.ts"
+    },
+    "./RadioGroup": {
+      "@alienfast/source": "./src/selection/RadioGroup.tsx",
+      "default": "./dist/selection/RadioGroup.js",
+      "types": "./dist/selection/RadioGroup.d.ts"
+    },
+    "./resolveSubmitErrors": {
+      "@alienfast/source": "./src/resolveSubmitErrors.ts",
+      "default": "./dist/resolveSubmitErrors.js",
+      "types": "./dist/resolveSubmitErrors.d.ts"
+    },
+    "./Select": {
+      "@alienfast/source": "./src/selection/Select.tsx",
+      "default": "./dist/selection/Select.js",
+      "types": "./dist/selection/Select.d.ts"
+    },
+    "./SelectionGroup": {
+      "@alienfast/source": "./src/selection/SelectionGroup.tsx",
+      "default": "./dist/selection/SelectionGroup.js",
+      "types": "./dist/selection/SelectionGroup.d.ts"
+    },
+    "./Spy": {
+      "@alienfast/source": "./src/Spy.tsx",
+      "default": "./dist/Spy.js",
+      "types": "./dist/Spy.d.ts"
+    },
+    "./SpyEntities": {
+      "@alienfast/source": "./src/SpyEntities.tsx",
+      "default": "./dist/SpyEntities.js",
+      "types": "./dist/SpyEntities.d.ts"
+    },
+    "./SpyMany": {
+      "@alienfast/source": "./src/SpyMany.tsx",
+      "default": "./dist/SpyMany.js",
+      "types": "./dist/SpyMany.d.ts"
+    },
+    "./StorybookFormSpy": {
+      "@alienfast/source": "./src/StorybookFormSpy.tsx",
+      "default": "./dist/StorybookFormSpy.js",
+      "types": "./dist/StorybookFormSpy.d.ts"
+    },
+    "./Submit": {
+      "@alienfast/source": "./src/Submit.tsx",
+      "default": "./dist/Submit.js",
+      "types": "./dist/Submit.d.ts"
+    },
+    "./Switch": {
+      "@alienfast/source": "./src/selection/Switch.tsx",
+      "default": "./dist/selection/Switch.js",
+      "types": "./dist/selection/Switch.d.ts"
+    },
+    "./Text": {
+      "@alienfast/source": "./src/text/Text.tsx",
+      "default": "./dist/text/Text.js",
+      "types": "./dist/text/Text.d.ts"
+    },
+    "./test": {
+      "@alienfast/source": "./src/test/index.ts",
+      "default": "./dist/test/index.js",
+      "types": "./dist/test/index.d.ts"
+    },
+    "./test/enterDate": {
+      "@alienfast/source": "./src/test/enterDate.ts",
+      "default": "./dist/test/enterDate.js",
+      "types": "./dist/test/enterDate.d.ts"
+    },
+    "./test/expectFieldMessage": {
+      "@alienfast/source": "./src/test/expectFieldMessage.ts",
+      "default": "./dist/test/expectFieldMessage.js",
+      "types": "./dist/test/expectFieldMessage.d.ts"
+    },
+    "./test/expectValueRefused": {
+      "@alienfast/source": "./src/test/expectValueRefused.ts",
+      "default": "./dist/test/expectValueRefused.js",
+      "types": "./dist/test/expectValueRefused.d.ts"
+    },
+    "./types": {
+      "@alienfast/source": "./src/types.ts",
+      "default": "./dist/types.js",
+      "types": "./dist/types.d.ts"
+    },
+    "./UncontrolledRadioGroup": {
+      "@alienfast/source": "./src/selection/UncontrolledRadioGroup.tsx",
+      "default": "./dist/selection/UncontrolledRadioGroup.js",
+      "types": "./dist/selection/UncontrolledRadioGroup.d.ts"
+    },
+    "./useControl": {
+      "@alienfast/source": "./src/useControl.ts",
+      "default": "./dist/useControl.js",
+      "types": "./dist/useControl.d.ts"
+    },
+    "./useMutators": {
+      "@alienfast/source": "./src/useMutators.tsx",
+      "default": "./dist/useMutators.js",
+      "types": "./dist/useMutators.d.ts"
+    },
+    "./useResolvedTexts": {
+      "@alienfast/source": "./src/useResolvedTexts.tsx",
+      "default": "./dist/useResolvedTexts.js",
+      "types": "./dist/useResolvedTexts.d.ts"
+    },
+    "./useValidator": {
+      "@alienfast/source": "./src/useValidator.tsx",
+      "default": "./dist/useValidator.js",
+      "types": "./dist/useValidator.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "locales"
+  ],
+  "license": "UNLICENSED",
+  "name": "@alienfast/form",
+  "peerDependencies": {
+    "@alienfast/logger": "*",
+    "@alienfast/storybook-addon-form": "^4.0.1",
+    "@apollo/client": "*",
+    "@emotion/css": "*",
+    "@emotion/react": "*",
+    "@emotion/styled": "*",
+    "@mui/icons-material": "9.6.0",
+    "@mui/material": "9.6.0",
+    "@mui/x-date-pickers": "9.19.0",
+    "@storybook/nextjs-vite": "^11.0.0",
+    "i18next": "*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-i18next": "*",
+    "storybook": "^11.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@alienfast/storybook-addon-form": {
+      "optional": true
+    },
+    "@storybook/nextjs-vite": {
+      "optional": true
+    },
+    "storybook": {
+      "optional": true
+    }
+  },
+  "private": true,
+  "scripts": {
+    "build": "tsdown",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "version": "0.0.0"
+}

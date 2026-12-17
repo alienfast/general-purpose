@@ -1,0 +1,24 @@
+// A raw MUI `<IconButton>` wrapping one of the semantic icons below has a ready-made `@alienfast/ui` variant that
+// bundles the tooltip, required `id`, memoization, and row-click stopPropagation. Use it instead:
+//   EditOutlined → EditIconButton   DeleteOutlineOutlined → DeleteIconButton   AddCircleOutlineOutlined → AddIconButton
+//   ClearOutlined → ClearIconButton/CancelIconButton   CheckOutlined → CheckIconButton
+//   DoneOutlineOutlined → SaveIconButton   PhotoFilterOutlined → EditPhotoIconButton
+//   ArticleOutlined → ArticleIconActionButton   (all from @alienfast/ui/icon-button or @alienfast/ui/icon-action-button)
+//
+// Error severity. Keyed on the exact icon NAME, so it fires ONLY
+// for icons whose glyph has a variant — it never flags expand/more/info/menu (different icons) or the
+// icon-mismatch cases we intentionally leave raw (SendOutlined, CheckCircleOutlined, Close). The
+// `createIconButton` factory renders a generic `<Icon/>` prop (not a literal name), so the factory itself is
+// not matched; the style-guide stories use base/aliased icons (`Delete`, `DeleteIcon`), which also don't match.
+// Not type-aware (GritQL): under-matches aliased imports and can't confirm the IconButton is MUI's — the same
+// caveat as the other icon plugins. See .claude/rules/mui-icon.md.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`<IconButton $props>$children</IconButton>` as $node where {
+  $children <: contains `<$icon $iconProps />` where {
+    $icon <: r"(?:EditOutlined|DeleteOutlineOutlined|AddCircleOutlineOutlined|ClearOutlined|CheckOutlined|DoneOutlineOutlined|PhotoFilterOutlined|ArticleOutlined)"
+  },
+  register_diagnostic(span=$node, severity="error", message="Use the matching @alienfast/ui icon-button variant (EditIconButton, DeleteIconButton, AddIconButton, ClearIconButton, CheckIconButton, SaveIconButton, EditPhotoIconButton, ArticleIconActionButton) instead of a raw <IconButton> wrapping this icon — it bundles the tooltip, required id, and row-click stopPropagation. See .claude/rules/mui-icon.md.")
+}

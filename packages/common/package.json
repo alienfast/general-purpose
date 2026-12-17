@@ -1,0 +1,156 @@
+{
+  "author": "AlienFast, LLC",
+  "dependencies": {
+    "@buttercup/fetch": "^0.2.1",
+    "dayjs": "^1.11.23",
+    "graphql": "^16.14.1",
+    "libphonenumber-js": "^1.13.13",
+    "lodash-es": "^4.18.1"
+  },
+  "devDependencies": {
+    "@alienfast/logger": "^12.1.9",
+    "@apollo/client": "^4.3.0",
+    "@types/lodash-es": "^4",
+    "i18next": "^27.0.0",
+    "tsdown": "^0.23.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3"
+  },
+  "exports": {
+    "./apollo/apolloNavigationErrors": {
+      "@alienfast/source": "./src/apollo/apolloNavigationErrors.ts",
+      "default": "./dist/apollo/apolloNavigationErrors.js",
+      "types": "./dist/apollo/apolloNavigationErrors.d.ts"
+    },
+    "./apollo/apolloOperationTimeout": {
+      "@alienfast/source": "./src/apollo/apolloOperationTimeout.ts",
+      "default": "./dist/apollo/apolloOperationTimeout.js",
+      "types": "./dist/apollo/apolloOperationTimeout.d.ts"
+    },
+    "./apollo/createOmitTypenameLink": {
+      "@alienfast/source": "./src/apollo/createOmitTypenameLink.ts",
+      "default": "./dist/apollo/createOmitTypenameLink.js",
+      "types": "./dist/apollo/createOmitTypenameLink.d.ts"
+    },
+    "./apollo/findQueryName": {
+      "@alienfast/source": "./src/apollo/findQueryName.ts",
+      "default": "./dist/apollo/findQueryName.js",
+      "types": "./dist/apollo/findQueryName.d.ts"
+    },
+    "./apollo/isAbortError": {
+      "@alienfast/source": "./src/apollo/isAbortError.ts",
+      "default": "./dist/apollo/isAbortError.js",
+      "types": "./dist/apollo/isAbortError.d.ts"
+    },
+    "./apollo/resolveApolloErrorMessage": {
+      "@alienfast/source": "./src/apollo/resolveApolloErrorMessage.ts",
+      "default": "./dist/apollo/resolveApolloErrorMessage.js",
+      "types": "./dist/apollo/resolveApolloErrorMessage.d.ts"
+    },
+    "./apollo/storeResetWindow": {
+      "@alienfast/source": "./src/apollo/storeResetWindow.ts",
+      "default": "./dist/apollo/storeResetWindow.js",
+      "types": "./dist/apollo/storeResetWindow.d.ts"
+    },
+    "./Fetch": {
+      "@alienfast/source": "./src/Fetch.ts",
+      "default": "./dist/Fetch.js",
+      "types": "./dist/Fetch.d.ts"
+    },
+    "./FetchResponse": {
+      "@alienfast/source": "./src/FetchResponse.ts",
+      "default": "./dist/FetchResponse.js",
+      "types": "./dist/FetchResponse.d.ts"
+    },
+    "./Host": {
+      "@alienfast/source": "./src/Host.ts",
+      "default": "./dist/Host.js",
+      "types": "./dist/Host.d.ts"
+    },
+    "./i18n/defaultI18NextOptions": {
+      "@alienfast/source": "./src/i18n/defaultI18NextOptions.ts",
+      "default": "./dist/i18n/defaultI18NextOptions.js",
+      "types": "./dist/i18n/defaultI18NextOptions.d.ts"
+    },
+    "./i18n/i18nextLogger": {
+      "@alienfast/source": "./src/i18n/i18nextLogger.ts",
+      "default": "./dist/i18n/i18nextLogger.js",
+      "types": "./dist/i18n/i18nextLogger.d.ts"
+    },
+    "./i18n/T": {
+      "@alienfast/source": "./src/i18n/T.ts",
+      "default": "./dist/i18n/T.js",
+      "types": "./dist/i18n/T.d.ts"
+    },
+    "./package.json": "./package.json",
+    "./util/assert": {
+      "@alienfast/source": "./src/util/assert.ts",
+      "default": "./dist/util/assert.js",
+      "types": "./dist/util/assert.d.ts"
+    },
+    "./util/currency": {
+      "@alienfast/source": "./src/util/currency.ts",
+      "default": "./dist/util/currency.js",
+      "types": "./dist/util/currency.d.ts"
+    },
+    "./util/dates": {
+      "@alienfast/source": "./src/util/dates.ts",
+      "default": "./dist/util/dates.js",
+      "types": "./dist/util/dates.d.ts"
+    },
+    "./util/filterKeyDeep": {
+      "@alienfast/source": "./src/util/filterKeyDeep.ts",
+      "default": "./dist/util/filterKeyDeep.js",
+      "types": "./dist/util/filterKeyDeep.d.ts"
+    },
+    "./util/formatPhone": {
+      "@alienfast/source": "./src/util/formatPhone.ts",
+      "default": "./dist/util/formatPhone.js",
+      "types": "./dist/util/formatPhone.d.ts"
+    },
+    "./util/hackImport": {
+      "@alienfast/source": "./src/util/hackImport.ts",
+      "default": "./dist/util/hackImport.js",
+      "types": "./dist/util/hackImport.d.ts"
+    },
+    "./util/isBlank": {
+      "@alienfast/source": "./src/util/isBlank.ts",
+      "default": "./dist/util/isBlank.js",
+      "types": "./dist/util/isBlank.d.ts"
+    },
+    "./util/mergeWith": {
+      "@alienfast/source": "./src/util/mergeWith.ts",
+      "default": "./dist/util/mergeWith.js",
+      "types": "./dist/util/mergeWith.d.ts"
+    },
+    "./util/moneyToString": {
+      "@alienfast/source": "./src/util/moneyToString.ts",
+      "default": "./dist/util/moneyToString.js",
+      "types": "./dist/util/moneyToString.d.ts"
+    },
+    "./util/strings": {
+      "@alienfast/source": "./src/util/strings.ts",
+      "default": "./dist/util/strings.js",
+      "types": "./dist/util/strings.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "license": "UNLICENSED",
+  "name": "@alienfast/common",
+  "peerDependencies": {
+    "@alienfast/logger": "*",
+    "@apollo/client": "*",
+    "i18next": "*"
+  },
+  "private": true,
+  "scripts": {
+    "build": "tsdown",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "version": "0.0.0"
+}

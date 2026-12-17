@@ -1,0 +1,17 @@
+// `Promise.withResolvers` arrived in Chrome 119, Firefox 121 and Safari 17.4. The library is consumed by Next.js apps; Next's default browser range starts at Chrome 111,
+// Edge 111, Firefox 111 and Safari 16.4. Next transpiles syntax to that range, but its polyfill for this method ships only in the `nomodule` bundle, which
+// every browser in the range skips, so on one older than those versions the call throws a TypeError. Build the deferred with `new Promise` and a captured
+// resolver instead.
+//
+// Error severity. Matches the member ACCESS `<receiver>.withResolvers`, so a plain call, a call with type arguments, `globalThis.Promise.withResolvers()`, an
+// optional call (`Promise.withResolvers?.()`), a by-reference use (`Promise.withResolvers.bind(Promise)`) and an aliased receiver (`const P = Promise;
+// P.withResolvers()`) are all flagged. Keyed on the property name with any receiver, not type-aware: an unrelated object's `withResolvers` property is
+// flagged too and takes a `// biome-ignore lint/plugin:` naming it. Not seen: a bracket access (`Promise['withResolvers']()`), a destructured
+// `const { withResolvers } = Promise`, and `Promise?.withResolvers()` (Biome GritQL never binds a metavariable after `?.`).
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`$receiver.withResolvers` as $access where {
+  register_diagnostic(span=$access, severity="error", message="Promise.withResolvers throws a TypeError on browsers before Chrome 119 / Firefox 121 / Safari 17.4, and Next does not polyfill it for browsers that load modules. Build the deferred with new Promise and a captured resolver: let resolve = () => {}; const promise = new Promise<void>((r) => { resolve = r }).")
+}

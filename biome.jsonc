@@ -1,0 +1,277 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "extends": ["@alienfast/biome-config/base", "@alienfast/biome-config/react"],
+  "files": {
+    "includes": [
+      "**/*",
+      "!.jscpd-baseline.json",
+      // Standalone .svg are assets, not source: the JSX a11y rules (e.g. noSvgWithoutTitle) shouldn't lint them.
+      "!**/*.svg",
+      // Biome formats YAML and Markdown by default; neither is adopted here. markdownlint-cli2 owns Markdown, and pnpm writes pnpm-lock.yaml.
+      "!**/*.yml",
+      "!**/*.yaml",
+      "!**/*.md",
+      "!.husky/**/*",
+      // Force-ignored, not just gitignored: the scanner lists the subdirectories of a gitignored `tmp` and fails the run on any it cannot read,
+      // so a scratch directory that vanishes mid-scan would redden check-biome. `!!` keeps the scanner out entirely.
+      "!!**/tmp"
+    ]
+  },
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUnresolvedImports": "off"
+      },
+      "performance": {
+        // Inline handlers on non-memo children are intentional: not every JSX prop is wrapped in useCallback. Disable rather than refactor against that.
+        "noJsxPropsBind": "off"
+      },
+      "style": {
+        "noDefaultExport": "error",
+        // Steer the "always use the @alienfast/ui or @alienfast/form wrapper" rules at the import: Grid → @alienfast/ui/Layout (Container/Item),
+        // Typography → @alienfast/ui/typo, Apollo's useQuery → @alienfast/ui/apollo. Unlike the GritQL plugins this is alias-safe: it matches the real
+        // import path and name, so `import { Grid as G }` can't slip through. Known residual: Biome's importNames does not flag NAMESPACE imports (`import * as ApolloReact from '@apollo/client/react'`).
+        // The sanctioned boundaries (the wrappers themselves) are exempted per boundary in `overrides` below: each boundary keeps every ban except
+        // its own, and the `GridSize` type has no wrapper equivalent so it stays allowed. See .claude/rules/mui-layout.md,
+        // mui-typo.md and apollo.md.
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "@apollo/client/react": {
+                "importNames": ["useQuery"],
+                "message": "Use useQuery from @alienfast/ui/apollo/useQuery (error handling + inactive-tab polling control). See .claude/rules/apollo.md."
+              },
+              // The compiled sibling entry point re-exports the same hooks: same ban, or the primary ban is a no-op.
+              "@apollo/client/react/compiled": {
+                "importNames": ["useQuery"],
+                "message": "Use useQuery from @alienfast/ui/apollo/useQuery. See .claude/rules/apollo.md."
+              },
+              "@mui/material": {
+                "importNames": ["Grid", "Typography"],
+                "message": "Use @alienfast/ui/Layout (Container/Item) instead of Grid and the narrowed @alienfast/ui/typo components (H1-H6, Subtitle1/2, B1/B2, P, Caption, Overline, Span, Strong, Em, Monospace) instead of Typography. See .claude/rules/mui-layout.md and mui-typo.md."
+              },
+              "@mui/material/Grid": {
+                "allowImportNames": ["GridSize"],
+                "message": "Use @alienfast/ui/Layout (Container/Item) instead of @mui/material/Grid. See .claude/rules/mui-layout.md."
+              },
+              "@mui/material/Typography": {
+                "message": "Use the narrowed @alienfast/ui/typo components instead of @mui/material/Typography. See .claude/rules/mui-typo.md."
+              }
+            }
+          }
+        }
+      },
+      "suspicious": {
+        // Flags the `{cond && <JSX>}` conditional-render idiom, which is pervasive here. The rule is all-or-nothing, so disable rather than churn every
+        // site. Trade-off: loses the genuine-leak case (`{count && <X/>}` renders "0", `{name && <X/>}` renders "").
+        "noLeakedRender": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/*.config.ts",
+        "**/*.d.ts",
+        "**/*.stories.tsx",
+        ".storybook/main.ts",
+        ".storybook/preview.tsx",
+        "**/locales/index.ts",
+        "packages/form/src/StorybookFormSpy.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
+      // Sanctioned wrapper boundary 1/3: the MUI Layout wrapper may import Grid (it re-exports it as @alienfast/ui/Layout). Each boundary override REDECLARES the rule with every ban except its own (options replace wholesale, they don't merge) so a
+      // boundary file can't silently import another boundary's restricted module.
+      "includes": ["packages/ui/src/Layout.tsx"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@apollo/client/react": {
+                    "importNames": ["useQuery"],
+                    "message": "Use @alienfast/ui/apollo/useQuery. See .claude/rules/apollo.md."
+                  },
+                  "@apollo/client/react/compiled": {
+                    "importNames": ["useQuery"],
+                    "message": "Use @alienfast/ui/apollo/useQuery. See .claude/rules/apollo.md."
+                  },
+                  "@mui/material": {
+                    "importNames": ["Typography"],
+                    "message": "Use the narrowed @alienfast/ui/typo components. See .claude/rules/mui-typo.md."
+                  },
+                  "@mui/material/Typography": {
+                    "message": "Use the narrowed @alienfast/ui/typo components. See .claude/rules/mui-typo.md."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // Sanctioned wrapper boundary 2/3: the Apollo wrapper sources may import the raw hook they wrap. MUI Grid stays banned.
+      "includes": ["packages/ui/src/apollo/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@mui/material": {
+                    "importNames": ["Grid", "Typography"],
+                    "message": "Use @alienfast/ui/Layout (Container/Item) and the narrowed @alienfast/ui/typo components. See .claude/rules/mui-layout.md and mui-typo.md."
+                  },
+                  "@mui/material/Grid": {
+                    "allowImportNames": ["GridSize"],
+                    "message": "Use @alienfast/ui/Layout (Container/Item). See .claude/rules/mui-layout.md."
+                  },
+                  "@mui/material/Typography": {
+                    "message": "Use the narrowed @alienfast/ui/typo components. See .claude/rules/mui-typo.md."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // Sanctioned wrapper boundary 3/3: the typo factory wraps Typography itself, and the style-guide showcase renders a dynamic
+      // `<Typography variant={v}>` to enumerate the live theme scale. Both keep every other ban.
+      "includes": [
+        "packages/ui/src/typo/createTypography.tsx",
+        "packages/ui/src/style-guide/TypographyShowcase.tsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@apollo/client/react": {
+                    "importNames": ["useQuery"],
+                    "message": "Use @alienfast/ui/apollo/useQuery. See .claude/rules/apollo.md."
+                  },
+                  "@apollo/client/react/compiled": {
+                    "importNames": ["useQuery"],
+                    "message": "Use @alienfast/ui/apollo/useQuery. See .claude/rules/apollo.md."
+                  },
+                  "@mui/material": {
+                    "importNames": ["Grid"],
+                    "message": "Use @alienfast/ui/Layout (Container/Item). See .claude/rules/mui-layout.md."
+                  },
+                  "@mui/material/Grid": {
+                    "allowImportNames": ["GridSize"],
+                    "message": "Use @alienfast/ui/Layout (Container/Item). See .claude/rules/mui-layout.md."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // A test or story defines its probe component or decorator inside the test or story body on purpose, closing over that case's state; it is never
+      // declared inside another component's render, which is the remount hazard the rule exists for.
+      "includes": ["**/*.test.ts", "**/*.test.tsx", "**/*.stories.tsx", "**/*.stories.shared.tsx"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noComponentHookFactories": "off"
+          }
+        }
+      }
+    },
+    {
+      // `no-mui-form-group` is scoped here rather than in the top-level `plugins` list: overrides[].plugins is ADDITIVE, so this adds the plugin to every
+      // file EXCEPT the @alienfast/form wrapper boundary (packages/form/src/selection/**, which renders <FormGroup>/<FormLabel> legitimately).
+      // See .claude/rules/form.md.
+      "includes": ["**", "!packages/form/src/selection/**"],
+      "plugins": ["./biome-plugins/no-mui-form-group.grit"]
+    },
+    {
+      // `no-fixed-min-width` bans a fixed px `minWidth` >= 100 in an `sx` prop (a reflow hazard: it forces a floor the content can't shrink below).
+      // Scoped via overrides[].plugins (ADDITIVE) so it can exempt the style-guide showcase, whose raw-MUI Table examples legitimately use a fixed
+      // minWidth. See .claude/rules/mui-layout.md.
+      "includes": ["**", "!packages/ui/src/style-guide/**"],
+      "plugins": ["./biome-plugins/no-fixed-min-width.grit"]
+    },
+    {
+      // `no-unguarded-per-key-typing` bans a `userEvent.type` / `userEvent.keyboard` call without `stopWhenDetached`, which keeps a timed-out play from
+      // typing into the next story. Scoped via overrides[].plugins (ADDITIVE) to every source file under packages/*/src: only story, play-helper and test
+      // files import `userEvent`, so the wide scope costs nothing and a new helper is covered without a config edit. See .claude/rules/storybook.md.
+      "includes": ["packages/*/src/**"],
+      "plugins": ["./biome-plugins/no-unguarded-per-key-typing.grit"]
+    },
+    {
+      // `no-storybook-test-bypass` bans `@testing-library/user-event` and `@testing-library/dom` imports and `uninstrumentedUserEvent`, so a story or play
+      // helper acts only through the `storybook/test` objects the orphaned-play guard patches. Scoped via overrides[].plugins (ADDITIVE) to non-test
+      // source: jsdom `*.test.ts(x)` units import `@testing-library/*` legitimately. A `noRestrictedImports` entry cannot carry this: an override
+      // REPLACES that rule's options wholesale, so it would drop the Apollo/MUI bans above (and the boundary overrides would drop it). See
+      // .claude/rules/storybook.md.
+      "includes": ["packages/*/src/**", "!**/*.test.ts", "!**/*.test.tsx"],
+      "plugins": ["./biome-plugins/no-storybook-test-bypass.grit"]
+    },
+    {
+      // `no-promise-with-resolvers` bans `Promise.withResolvers`: Next does not polyfill it for the browsers it serves, so shipped code throws on older
+      // ones. Scoped via overrides[].plugins (ADDITIVE) to shipped source: a test or story never reaches a user's browser.
+      "includes": [
+        "packages/*/src/**",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/*.stories.tsx",
+        "!**/*.stories.shared.tsx"
+      ],
+      "plugins": ["./biome-plugins/no-promise-with-resolvers.grit"]
+    }
+  ],
+  "plugins": [
+    "./biome-plugins/no-box-component-span.grit",
+    "./biome-plugins/no-box-for-layout.grit",
+    "./biome-plugins/no-column-container.grit",
+    "./biome-plugins/no-conditional-action-buttons.grit",
+    "./biome-plugins/prefer-item-action-buttons.grit",
+    "./biome-plugins/no-dialog-minwidth-xs.grit",
+    "./biome-plugins/no-dotted-color-typography.grit",
+    "./biome-plugins/no-empty-use-translation.grit",
+    "./biome-plugins/no-error-color-typography.grit",
+    "./biome-plugins/no-faux-grid-item.grit",
+    "./biome-plugins/no-form-error-literal-key.grit",
+    "./biome-plugins/no-form-field-fullwidth.grit",
+    "./biome-plugins/no-form-field-text-props.grit",
+    "./biome-plugins/no-form-value-spread-variables.grit",
+    "./biome-plugins/no-icon-flexshrink.grit",
+    "./biome-plugins/no-icon-sx-color.grit",
+    "./biome-plugins/no-icon-sx-fontsize.grit",
+    "./biome-plugins/no-import-meta-env.grit",
+    "./biome-plugins/no-list-item-secondary-action.grit",
+    "./biome-plugins/no-nowrap-flowing-text.grit",
+    "./biome-plugins/no-propless-box.grit",
+    "./biome-plugins/no-raw-alert-title.grit",
+    "./biome-plugins/no-raw-error-alert.grit",
+    "./biome-plugins/no-sx-color-literal.grit",
+    "./biome-plugins/no-t-fallback-string.grit",
+    "./biome-plugins/no-theme-fn-in-sx.grit",
+    "./biome-plugins/no-trans-component.grit",
+    "./biome-plugins/no-typo-style-override.grit",
+    "./biome-plugins/no-typography-variant.grit",
+    "./biome-plugins/prefer-list-item-text.grit",
+    "./biome-plugins/prefer-ui-icon-button.grit"
+  ]
+}

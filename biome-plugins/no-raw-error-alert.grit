@@ -1,0 +1,21 @@
+// An inline error should render <AlertContent> (@alienfast/ui/AlertContent), not a raw <Alert severity="error">.
+// AlertContent narrows Alert to the shared look (outlined; severity defaults to error, warning/info supported)
+// so inline alerts share the MUI Alert visual language with toast/snackbar errors, and forwards every other
+// AlertProp (sx, onClose, action). A raw error Alert drifts from that shared styling. See .claude/rules/mui-error.md.
+//
+// The match stays keyed on `severity="error"`: warning/info raw Alerts are not banned (toast/snackbar internals
+// render raw Alerts legitimately), though new inline code should prefer <AlertContent severity="...">.
+// AlertContent's own <Alert severity={severity}> is a dynamic expression — a different AST node — so it never
+// matches and needs no suppression. Not type-aware (GritQL): matches by element name + attribute, so an aliased
+// <Alert> import would be missed — the same caveat as the other plugins.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<Alert $props />`,
+  `<Alert $props>$_</Alert>`
+} as $node where {
+  $props <: contains `severity="error"`,
+  register_diagnostic(span=$node, severity="error", message="Use <AlertContent> (@alienfast/ui/AlertContent) for inline error messages instead of a raw <Alert severity='error'> — it shares the Alert visual language with toast/snackbar errors and forwards all other AlertProps. See .claude/rules/mui-error.md.")
+}

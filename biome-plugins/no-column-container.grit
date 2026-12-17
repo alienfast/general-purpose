@@ -1,0 +1,36 @@
+// A `<Container>` with `sx={{ flexDirection: 'column' }}` is a `<Stack>` wearing a grid's
+// clothes. `Container` (the @alienfast/ui/Layout Grid wrapper) exists to lay children ACROSS columns — the default
+// `row` direction + per-`Item` `size`. Flip it to `column` and the grid does nothing a `<Stack>` doesn't: the
+// children just stack vertically. Use `<Stack>` instead.
+//
+// If the element also carries a `size` prop it's a grid ITEM that happens to stack its children — the column
+// stacking still belongs on a Stack, so wrap it: `<Item size={…}><Stack>…</Stack></Item>`.
+//
+// Responsive `flexDirection: { sm: 'row', xs: 'column' }` is a genuine reflowing grid (row on desktop, column on
+// mobile) and is intentionally NOT matched: the snippet below matches `flexDirection` whose value is the string
+// 'column', a different AST node than `flexDirection` whose value is an object, so responsive direction is left
+// alone by construction (same enumerate-the-literal technique as no-box-for-layout's `display: 'flex'`).
+//
+// A column `Container` that contains `<Item>` children is ALSO left alone: those Items
+// are its grid items (they resolve `size`/`--Grid-parent-columns` against this container), so it's a real grid,
+// not a misused Stack — converting it to a Stack would orphan the Items (their width `calc()` breaks with no grid
+// parent). So a Stack is the fix ONLY for a column Container whose children are plain (Box/Card/text), not Items.
+//
+// Error severity: a column `Container` with plain children becomes a `Stack` (size-carrying ones an `Item`>`Stack`). Not type-aware (GritQL): matches by
+// element NAME, so an aliased import is missed — the same caveat as the other layout plugins. See
+// .claude/rules/mui-layout.md.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<Container $props>$_</Container>`,
+  `<Container $props />`
+} as $node where {
+  $props <: contains `flexDirection: 'column'`,
+  $node <: not contains or {
+    `<Item $ip />`,
+    `<Item $ip>$_</Item>`
+  },
+  register_diagnostic(span=$node, severity="error", message="A column-direction <Container> with plain (non-Item) children is a Stack, not a grid — grids lay children across columns (the default row); `flexDirection: 'column'` just stacks them. Use <Stack>. If it carries a `size` prop, wrap a Stack in an Item: <Item size={…}><Stack>. A column Container with <Item> children is a real grid and is left alone; responsive flexDirection={{ sm: 'row', xs: 'column' }} is fine too. See .claude/rules/mui-layout.md.")
+}

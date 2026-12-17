@@ -1,0 +1,58 @@
+// Inside `sx`, the theme is reachable without a callback: spacing-mapped keys take plain numbers (multiplied by
+// theme.spacing) and color slots resolve dot-notation palette strings. So `theme.spacing(n)` as a spacing value
+// restates what the number alone does, and `theme.palette.x.y` as an sx color value restates the string
+// shorthand — both drag in a `useTheme()` / sx-callback for nothing. Write `pl: 5` and `color: 'primary.dark'`.
+// See .claude/rules/mui-sx.md (Numeric Spacing, Palette String Shorthand).
+//
+// The spacing branch is gated to spacing-MAPPED keys (margin/padding families, gap) — on other keys the plain
+// number is NOT multiplied (`width: 30` is 30px), so flagging `width: theme.spacing(30)` would give advice that
+// silently shrinks 240px to 30px. `top: theme.spacing(2)` etc. stay legal for the same reason . The palette branch matches one- and two-segment dot paths plus the bracket form
+// (`theme.palette.divider`, `theme.palette.primary.dark`, `theme.palette.grey[300]`) — deeper nesting is not a
+// real palette shape. Both branches also catch the per-property callback form (`pl: (theme) => theme.spacing(5)`):
+// the backreference alternatives cover any UNTYPED param name (`(tt) => tt.spacing(5)` — a typed param binds
+// "tt: any" and can't unify with the body, verified empirically), and the literal-`theme` alternatives cover a
+// typed param with the conventional name. Documented residuals: a typed AND renamed per-property param, and a
+// whole-sx callback with a RENAMED param (`sx={(t) => ({ color: t.palette.x.y })}`) — the non-arrow patterns key
+// on the conventional `theme` binding; the repo convention is `theme`.
+//
+// Everything the callback form legitimately exists for is a different AST shape and stays legal by construction:
+// `alpha(theme.palette.primary.main, 0.1)` (call wrapping the member), `` `1px solid ${theme.palette.divider}` ``
+// (template literal), gradients, and `theme.vars`/breakpoints/transitions reads. `styled()` and `createTheme()`
+// bodies are out of scope — the match is anchored inside an `sx={...}` attribute. Values built in helper functions
+// and passed to sx escape (helper-escape caveat shared by the other sx plugins). Like the other sx plugins, GritQL
+// emits ONE diagnostic per sx attribute (first match), so fixing reveals any further hit on the next run.
+// Error severity: no in-tree violations (regression guard).
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`sx={$sx}` where {
+  $sx <: contains `$key: $value` where {
+    or {
+      and {
+        $key <: r"(?:m|mt|mr|mb|ml|mx|my|p|pt|pr|pb|pl|px|py|margin[A-Za-z]*|padding[A-Za-z]*|gap|rowGap|columnGap)",
+        $value <: or {
+          `theme.spacing($_)`,
+          `($t) => $t.spacing($_)`,
+          `($t) => theme.spacing($_)`
+        },
+        register_diagnostic(span=$value, severity="error", message="Use a plain number for spacing-mapped sx keys — values are multiplied by theme.spacing automatically (pl: 5, not pl: theme.spacing(5)); for multi-value spacing use separate axis keys (px/py). See .claude/rules/mui-sx.md.")
+      },
+      and {
+        $key <: r"(?:color|bgcolor|backgroundColor|borderColor|outlineColor)",
+        $value <: or {
+          `theme.palette.$_`,
+          `theme.palette.$_.$_`,
+          `theme.palette.$_[$_]`,
+          `($t) => $t.palette.$_`,
+          `($t) => $t.palette.$_.$_`,
+          `($t) => $t.palette.$_[$_]`,
+          `($t) => theme.palette.$_`,
+          `($t) => theme.palette.$_.$_`,
+          `($t) => theme.palette.$_[$_]`
+        },
+        register_diagnostic(span=$value, severity="error", message="Use dot-notation string shorthand for sx color values — sx resolves palette paths automatically (color: 'primary.dark', not theme.palette.primary.dark). See .claude/rules/mui-sx.md.")
+      }
+    }
+  }
+}

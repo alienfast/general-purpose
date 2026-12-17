@@ -1,0 +1,12 @@
+// `flexShrink` is pointless on an icon: an SvgIcon has an intrinsic, fixed size and is not a flex item that
+// needs shrink control. Drop it (the parent layout owns flex behavior). Same name-matching + full-match-regex
+// caveats as no-icon-sx-fontsize.grit. See .claude/rules/mui-icon.md.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`<$icon $props />` as $node where {
+  $icon <: r"(?:[A-Z][A-Za-z]*(?:Outlined|Rounded|Sharp|TwoTone)|Check|VerifiedUser|Star|Close|Info|Edit)",
+  $props <: contains `flexShrink: $v`,
+  register_diagnostic(span=$node, severity="error", message="flexShrink is pointless on an icon (intrinsic fixed size). Remove it. See .claude/rules/mui-icon.md.")
+}

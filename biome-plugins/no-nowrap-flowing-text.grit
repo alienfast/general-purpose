@@ -1,0 +1,36 @@
+// `whiteSpace: 'nowrap'` on a flowing-text typography component (`H1`–`H6`, `Subtitle1`, `Subtitle2`, `B1`,
+// `B2`, `P` — @alienfast/ui/typo) forces a heading / paragraph / sentence label onto a single line: instead of
+// reflowing at a narrow viewport it overflows, clips, or forces its column wider. That is the same
+// non-reflow smell the *"Avoid MUI `Table` for layout"* and *"Avoid Hard-Coded Dimensions"* rules call out —
+// reflow integrity: prose must be free to wrap. It is almost never intended on these block typography
+// components, and it is frequently added by reflex during a mechanical conversion ("make the column look
+// tidy") when it was never in the source — a behavior change nobody asked for.
+//
+// The fix is to **delete it** and let the text wrap; if the surrounding layout can't accommodate two lines,
+// fix the layout (equal-height cards via `height: 1`, responsive `Item` sizing), don't pin the text.
+//
+// Two legitimate cases are deliberately NOT matched:
+//   - **Deliberate single-line truncation** — `nowrap` paired with `overflow: 'hidden'` + `textOverflow:
+//     'ellipsis'` (e.g. a long name clipped in a fixed column). Any sx that also sets `textOverflow` is skipped.
+//   - **Numeric / compact labels that legitimately shouldn't wrap** — amounts, counts, dates. Those belong on
+//     an inline/label component (`Span`, `Caption`) or a layout primitive (`Item`, `Box`), NOT on the block
+//     typography above — so they are out of scope by construction (this rule matches only H*/Subtitle*/B*/P).
+//     A static linter can't read a value to tell "numeric" from "prose"; gating on the *component* is the
+//     reliable proxy, since numbers render through Span/Caption/Money/Num and prose renders through these.
+//
+// Error severity: there are no in-tree violations (regression guard). Not type-aware (GritQL matches by element
+// name via a full-match regex on the tag — `P` matches only `<P>`, not `<Paper>`/`<Popover>`), so an aliased
+// import is missed — the same caveat as the other JSX plugins. See .claude/rules/mui-layout.md.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<$tag $props>$_</$tag>`,
+  `<$tag $props />`
+} as $node where {
+  $tag <: r"H[1-6]|Subtitle[12]|B[12]|P",
+  $props <: contains `whiteSpace: 'nowrap'`,
+  $props <: not contains `textOverflow`,
+  register_diagnostic(span=$node, severity="error", message="whiteSpace: 'nowrap' on flowing-text typography (H1-6/Subtitle1-2/B1-2/P) blocks reflow — the heading/paragraph overflows instead of wrapping on narrow viewports. Delete it and let the text wrap; fix the layout if two lines don't fit. For deliberate single-line truncation, pair it with overflow:'hidden' + textOverflow:'ellipsis'. Compact numeric labels that shouldn't wrap belong on Span/Caption or a layout primitive, not block typography. See .claude/rules/mui-layout.md.")
+}

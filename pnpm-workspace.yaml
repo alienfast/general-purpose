@@ -1,0 +1,50 @@
+packages:
+  - 'packages/*'
+
+linkWorkspacePackages: true
+preferWorkspacePackages: true
+saveWorkspaceProtocol: true
+
+autoInstallPeers: true
+strictPeerDependencies: false
+
+packageExtensions:
+  # Graph unity: debug declares supports-color as an OPTIONAL PEER, and pnpm bakes the bound version into debug's resolution key and every ancestor's
+  # (@babel/traverse, @emotion/babel-plugin, @emotion/react, @mui/*), so a resolve that binds different versions to different importers forks the render graph
+  # into two physical copies: two Emotion caches, two MUI ThemeProvider contexts. Declaring it an own dependency drops the coordinate. It must be
+  # optionalDependencies (autoInstallPeers strips auto-added peers from `dependencies` only), and an exact pin on a CJS version, since debug `require`s it.
+  # check-graph-unity guards the outcome against the committed lockfile.
+  debug:
+    optionalDependencies:
+      supports-color: 5.5.0
+  # The same fork through next: styled-jsx declares @babel/core an optional peer.
+  styled-jsx:
+    optionalDependencies:
+      '@babel/core': 7.29.7
+
+verifyStoreIntegrity: true
+
+# Supply chain: never resolve a version published within the last 7 days (10080 minutes), since a compromised release is usually pulled within hours to days.
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - '@alienfast/*'
+  - typescript
+blockExoticSubdeps: true
+
+# pnpm blocks dependency build scripts by default; only packages mapped to `true` may run them.
+allowBuilds:
+  esbuild: true
+  sharp: true
+
+publicHoistPattern:
+  # @alienfast/tsconfig extends a @tsconfig preset by bare specifier, which tsdown's loader resolves from the root.
+  - '@tsconfig/*'
+  - '@types/*'
+  - typescript
+  - '@biomejs/biome'
+  # Storybook's optimizeDeps resolves these from the root, not from pnpm's nested layout.
+  - '@mui/*'
+  - react-final-form
+  - 'i18next*'
+  - use-sync-external-store
+  - rxjs

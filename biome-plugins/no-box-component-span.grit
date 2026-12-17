@@ -1,0 +1,21 @@
+// A `<Box component="span">` is an inline text run wearing a Box for `sx` access — exactly what `Span` from
+// `@alienfast/ui/typo` is (a `<span>` that inherits all text styles from its parent and takes `sx`). Use `<Span>`
+// so inline text stays on the narrowed typography component, same as every other text style. See
+// .claude/rules/mui-typo.md.
+//
+// Error severity: convert `<Box component="span">` → `<Span>` (from @alienfast/ui/typo), don't suppress. The rare
+// genuinely-non-text inline element — a structural spacer, an inline-flex icon+text alignment wrapper — is the
+// same "Box for styling/layout" case and takes a `// biome-ignore lint/plugin:` naming why it isn't text.
+// Not type-aware (GritQL): matches by element name + attribute, so an aliased <Box> import is missed — same
+// caveat as the other JSX plugins.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<Box $props />`,
+  `<Box $props>$_</Box>`
+} as $node where {
+  $props <: contains `component="span"`,
+  register_diagnostic(span=$node, severity="error", message="Box component='span' is an inline text run — use <Span> from @alienfast/ui/typo (inherits text styles, takes sx). A genuinely-non-text inline element (spacer, inline-flex wrapper) takes a biome-ignore. See .claude/rules/mui-typo.md.")
+}

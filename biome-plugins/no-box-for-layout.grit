@@ -1,0 +1,13 @@
+// Box is for styling (sx access), NOT layout. A `<Box>` whose sx sets `display: 'flex'` is doing layout
+// and should be a `<Stack>` (direction="row" / column) or `<Container>`/`<Item>`. Presentational Boxes
+// (bgcolor, padding, border, borderRadius — no display:flex) are fine. See .claude/rules/mui-layout.md.
+//
+// Error severity: a layout `<Box>` (sx sets display:'flex') fails the build — convert it to Stack/Container/Item, don't suppress.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`<Box $props>$_</Box>` as $box where {
+  $props <: contains `display: 'flex'`,
+  register_diagnostic(span=$box, severity="error", message="Box is for styling, not layout. A Box with display:'flex' should be a Stack (direction row/column) or Container/Item. See .claude/rules/mui-layout.md.")
+}

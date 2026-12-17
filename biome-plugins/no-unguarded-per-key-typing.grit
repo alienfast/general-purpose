@@ -1,0 +1,22 @@
+// Flags a `userEvent.type` / `userEvent.keyboard` call with no `stopWhenDetached(...)` in its arguments, and a guard whose argument is written inline as a
+// `screen` / `document` query. The mechanism, the guard element's root and the blind spots are in .claude/rules/storybook.md (Per-key typing passes
+// `stopWhenDetached`). Scoped to `packages/*/src/**` by the override in biome.jsonc; error severity (regression guard).
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `userEvent.type($...)`,
+  `userEvent.keyboard($...)`
+} as $call where {
+  or {
+    not $call <: contains `stopWhenDetached($...)`,
+    $call <: contains `stopWhenDetached($guard)` where {
+      $guard <: contains or {
+        `screen`,
+        `document`
+      }
+    }
+  },
+  register_diagnostic(span=$call, severity="error", message="Per-key typing needs stopWhenDetached(<element rooted at the play's story>) in its options (keyboard: the options argument); the element is canvasElement or found through canvas, never screen or document. See .claude/rules/storybook.md (Per-key typing passes stopWhenDetached).")
+}

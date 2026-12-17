@@ -1,0 +1,42 @@
+// `@alienfast/form` fields derive their own label/hint/placeholder from `name` against the `<Form t={t}>` namespace: a
+// field named `title` reads `title.label` / `title.hint`, falling back to a flat `title`, and through
+// `fallbackNS` to `common` (so `name="firstName"` gets `common.firstName` for free). Passing the text restates a key
+// the field already knows and lets the key drift from the field name when the field is renamed. See .claude/rules/form.md.
+//
+// Banned outright: `label`, `hint`, `placeholder` on a text-input field. The ban is on the PROP, not merely on a
+// `t()` call, so it also catches hardcoded English (`label="First Name"`) — an i18n gap, not a shortcut. Key the
+// locale by field name and delete the prop.
+//
+// There is ONE escape hatch — `// biome-ignore lint/plugin:` with rationale — and every deviation goes through it:
+// a genuinely-dynamic label a namespace key cannot express (a computed string `label={getLabel()}`, or one
+// that varies per render `label={isClosing ? … : …}`), AND a field that must render NO label (`label=""`, e.g. one
+// sitting under a heading that already names it). `label=""` is real runtime code — it is how you tell MUI to float
+// no label — but it is ALSO non-obvious intent (indistinguishable from a forgotten key), so it is an error too and
+// carries the same justified ignore as any other deviation. No silent exemption.
+//
+// Error severity. Keyed on the field element NAMES, so it under-matches an aliased import and can't confirm the
+// element is a `@alienfast/form` field — the same not-type-aware caveat as the other JSX plugins. Deliberately EXCLUDED:
+//   - `Select` — MUI's `<Select>` shares the name and takes a meaningful `label` (same carve-out as
+//     `no-form-field-fullwidth`).
+//   - `Checkbox` / `Switch` / `RadioGroup` / `SelectionGroup` — their label is the *item* or *group* label, routinely
+//     built from data (`label={<Summary … />}`, `label={o.description}`), not a field caption.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<$field $props />`,
+  `<$field $props>$_</$field>`
+} as $node where {
+  $field <: r"(?:Text|Num|Money|ChipInput|DateText|DatePicker|DateTimePicker|Phone|Password|AutoComplete)",
+  or {
+    $props <: contains `label={$_}`,
+    $props <: contains `hint={$_}`,
+    $props <: contains `placeholder={$_}`,
+    $props <: contains `label="$_"`,
+    $props <: contains `label=""`,
+    $props <: contains `hint="$_"`,
+    $props <: contains `placeholder="$_"`
+  },
+  register_diagnostic(span=$node, severity="error", message="@alienfast/form fields derive label/hint/placeholder from their `name` — delete the prop and key the locale by field name (`title: Title`, or `title: { label, hint }` when it needs a hint). Every deviation — a genuinely dynamic label AND a field that must render no label (`label=''`) — takes a `biome-ignore lint/plugin:` with rationale. See .claude/rules/form.md.")
+}

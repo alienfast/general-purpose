@@ -1,0 +1,17 @@
+// react-i18next's <Trans> embeds React nodes into a translation string (via `i18nKey` + `components`). The
+// library does not use it — all translation goes through the useTranslation() hook and t('key') (see
+// .claude/rules/i18n.md). Render text with t(); when a message needs inline emphasis, drop the formatting or
+// compose plain t() output rather than reaching for <Trans>.
+//
+// Error severity: <Trans> is not the pattern here. Not type-aware (GritQL): matches the element by name, so
+// an aliased import would be missed — the same caveat as the other plugins.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<Trans $props />`,
+  `<Trans $props>$_</Trans>`
+} as $node where {
+  register_diagnostic(span=$node, severity="error", message="Don't use <Trans> from react-i18next — this library translates via the useTranslation() hook and t('key'). Render text with t() and compose plain t() output for inline formatting instead of <Trans>. See .claude/rules/i18n.md.")
+}

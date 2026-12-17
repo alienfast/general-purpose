@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "customConditions": ["@alienfast/source"],
+    "jsxImportSource": "@emotion/react"
+  },
+  "display": "Shared base of the browser and isomorphic packages: workspace imports resolve to source",
+  "extends": "@alienfast/tsconfig/react-lib.json"
+}

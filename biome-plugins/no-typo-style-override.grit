@@ -1,0 +1,43 @@
+// Every text style is a declared theme variant — a typographic override on a @alienfast/ui/typo component
+// (fontFamily/fontSize/fontWeight/fontStyle/lineHeight/letterSpacing/textTransform, in sx OR as a direct prop)
+// either duplicates an existing variant (use that component) or hand-rolls emphasis (use Strong/Em/Monospace,
+// which inherit size/family). Direct props are real overrides too, just not via MUI system props — Typography
+// has none in 9.1.1. A direct font prop compiles via createTypography's loose factory generic, but at runtime
+// it lands on the DOM as an inert attribute: `<P fontSize={18}>` silently renders NOTHING, which is even more
+// reason to ban it — it looks like styling but is a no-op. Genuine display one-offs (404 glyph, marketing hero,
+// gauge numbers, style-guide swatch micro-labels) carry a biome-ignore with rationale. See .claude/rules/mui-typo.md.
+//
+// Matched by element NAME via full-string regex (`P` never matches `Paper`); aliased imports escape — same
+// caveat as the other JSX plugins. Strong/Em/Monospace are themselves in the name list so the emphasis
+// components can't be re-styled either. Raw <Typography> is banned separately at the import level
+// (noRestrictedImports in biome.jsonc), so it needs no branch here. The font keys are matched as BARE
+// identifier tokens inside the opening tag — verified empirically as the only shape that covers all three
+// override forms at once: sx object keys at any depth (`sx={{ fontSize: 16 }}`, responsive objects), the
+// expression prop (`fontSize={18}`), and the string prop (`fontSize="small"` — a metavar cannot bind inside a
+// string attribute value, and `fontSize=$_` does not parse as an attribute pattern). One diagnostic per
+// element (span is the whole element; the first matching key reports). Documented residuals: an sx object
+// built in a helper/const and passed by reference escapes (none in tree at sweep time); an identifier merely
+// referenced in a prop expression (`sx={props.fontSize}`) or a descendant-targeting sx
+// (`sx={{ '& .x': { fontSize: 1 } }}`) would also match — both are overrides in spirit and none exist;
+// non-font keys (textAlign, textDecoration, color, margins) stay legal. A biome-ignore on an element
+// suppresses ALL lint/plugin diagnostics for it, not just this rule (shared plugin category).
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<$tag $props />`,
+  `<$tag $props>$children</$tag>`
+} as $node where {
+  $tag <: r"(?:H[1-6]|Subtitle[12]|B[12]|P|Caption|Overline|Span|Monospace|Strong|Em)",
+  $props <: contains or {
+    `fontFamily`,
+    `fontSize`,
+    `fontWeight`,
+    `fontStyle`,
+    `lineHeight`,
+    `letterSpacing`,
+    `textTransform`
+  },
+  register_diagnostic(span=$node, severity="error", message="Typographic override on a typo component — every text style is a declared variant. Use the matching variant component (H1-H6, Subtitle1/2, B1/B2, P, Caption, Overline), or Strong/Em/Monospace for inline emphasis; a genuine display one-off carries a biome-ignore with rationale. See .claude/rules/mui-typo.md.")
+}

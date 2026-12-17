@@ -1,0 +1,15 @@
+{
+  "crossFormats": "typescript,tsx",
+  "format": ["typescript", "tsx"],
+  "ignore": [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/storybook-static/**",
+    "**/.turbo/**",
+    "tmp/**"
+  ],
+  "ignorePattern": ["(?m)^import\\s[^;']*?from\\s+'[^']+'"],
+  "minLines": 10,
+  "path": ["."],
+  "pattern": "packages/**/*.{ts,tsx,mts,cts}"
+}

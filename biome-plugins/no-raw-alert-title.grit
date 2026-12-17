@@ -1,0 +1,18 @@
+// The Alert title slot belongs to the `title` prop on <AlertContent> (@alienfast/ui) — never render a raw
+// <AlertTitle>. The prop path renders AlertTitle inside the sanctioned wrapper with MUI's optical icon
+// alignment, so title-shaped alerts stay consistent and children never need margin nudges to line up with the
+// icon. A bold lead inside a custom raw-Alert surface is <Strong>, not an
+// AlertTitle. AlertContent.tsx carries the one sanctioned render (JSX-comment biome-ignore). Not type-aware
+// (GritQL): matches by element name, so an aliased import is missed — the same caveat as the other JSX plugins.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<AlertTitle>$_</AlertTitle>`,
+  `<AlertTitle $_>$_</AlertTitle>`,
+  `<AlertTitle />`,
+  `<AlertTitle $_ />`
+} as $node where {
+  register_diagnostic(span=$node, severity="error", message="Render alert titles via the `title` prop on <AlertContent> (@alienfast/ui) instead of a raw <AlertTitle> — the prop path keeps MUI's icon alignment and the shared alert look. See .claude/rules/mui-error.md.")
+}

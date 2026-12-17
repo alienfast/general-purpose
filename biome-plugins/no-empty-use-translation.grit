@@ -1,0 +1,17 @@
+// `useTranslation()` with no namespace silently binds the DEFAULT namespace (`common`, via defaultNS in
+// packages/common/src/i18n/defaultI18NextOptions.ts). That works — until someone adds a feature key and wonders
+// why it never resolves, or moves the component and loses track of where its strings live. Passing the namespace
+// makes the string source explicit and greppable: `useTranslation('common')` for shared keys,
+// `useTranslation('MyComponent')` for feature keys (fallbackNS still resolves common keys through it).
+// See .claude/rules/i18n.md (useTranslation() Usage).
+//
+// Matches only the ZERO-ARG call — every namespaced call, `useTranslation(ns)` with a variable, and the options
+// forms are unmatched by construction. Keyed on the function name, so an aliased import is missed (same
+// not-type-aware caveat as the other plugins). Error severity.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`useTranslation()` as $call where {
+  register_diagnostic(span=$call, severity="error", message="Pass a namespace to useTranslation() — the empty call silently binds the default ('common') and hides where the component's strings live. Use useTranslation('common') for shared keys or the component's own namespace. See .claude/rules/i18n.md.")
+}

@@ -1,0 +1,36 @@
+// final-form's `FORM_ERROR` is a string constant (`'FINAL_FORM/form-error'`), not a Symbol — the form reads
+// `submitErrors[FORM_ERROR]` (that key) to surface a form-level error via <DialogContentError /> /
+// UnmappedFormErrors. Returning `{ FORM_ERROR: msg }` (a LITERAL key, identifier or string) from onSubmit
+// registers an error for a *field named "FORM_ERROR"* instead — it only ever appears to work by accident. The
+// correct form is the computed key with the imported constant: `{ [FORM_ERROR]: msg }`. See
+// .claude/rules/form.md (Form-level errors).
+//
+// The computed-key form is a different AST node (computed property name vs identifier/string key), so the fix
+// is unmatched by construction — this can only fire on the bug. TypeScript does not catch it: both shapes are
+// valid object literals. Type positions are excluded three ways (all needed — verified empirically): the
+// not-within guards spare `type X = {...}` aliases and `interface` bodies, the keyword guard spares bare
+// type-keyword "values" (`FORM_ERROR: string`), and the union/generic guard spares inline annotations like
+// `errors: { FORM_ERROR: string | null }` or `Record<...>` (any value text containing `|` or `<`).
+// Documented residuals: a custom type-NAME annotation (`{ FORM_ERROR: ErrorString }`) still false-positives
+// (textually indistinguishable from a runtime identifier value); ANY runtime value whose text contains `|` or
+// `<` escapes the union guard (`a || b`, a message string like `'must be < 100'`, a generic call `t<X>('k')`) —
+// the textual ambiguity with type annotations is inherent to non-type-aware GritQL; and the shorthand
+// `return { FORM_ERROR }` escapes (still the bug — literal key, the constant as value — but matching the bare
+// identifier would false-positive on the CORRECT computed `[FORM_ERROR]` form, whose child is that same
+// identifier). Error severity: no in-tree violations (regression guard).
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `FORM_ERROR: $v`,
+  `'FORM_ERROR': $v`,
+  `"FORM_ERROR": $v`
+} as $pair where {
+  $pair <: not within `type $t = $def`,
+  $pair <: not within `interface $i { $members }`,
+  $pair <: not within `interface $i extends $sup { $members }`,
+  $v <: not r"(?:string|number|boolean|unknown|any|never|undefined|null)(?:\[\])?",
+  $v <: not r"[\s\S]*[|<][\s\S]*",
+  register_diagnostic(span=$pair, severity="error", message="Literal FORM_ERROR key — this registers an error for a field named 'FORM_ERROR', not a form-level error. Use the computed key with the final-form constant: { [FORM_ERROR]: message }. See .claude/rules/form.md.")
+}

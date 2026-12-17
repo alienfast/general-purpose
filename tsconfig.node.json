@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "customConditions": ["@alienfast/source"]
+  },
+  "display": "Shared base of the Node packages: workspace imports resolve to source",
+  "extends": "@alienfast/tsconfig/nodenext.json"
+}

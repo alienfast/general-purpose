@@ -1,0 +1,18 @@
+// The <Dialog> wrapper (@alienfast/ui/dialog/Dialog) auto-goes fullScreen on mobile (viewport width < sm) — the built-in
+// mobile UX. Passing `minWidth="xs"` explicitly OPTS OUT of that: the wrapper reads `minWidth === 'xs'` as
+// "don't fullScreen on mobile" (Dialog.tsx), leaving a cramped floating card whose content overflows the narrow
+// viewport. There is no legitimate reason to disable fullScreen-on-mobile — drop the prop (the default minWidth
+// 'sm' is correct) and let the dialog fill the screen on phones.
+//
+// Error severity: `minWidth="xs"` on a <Dialog> is always a misconfiguration. `minWidth` is a prop unique to our
+// wrapper, so matching the attribute string can't collide with MUI's Dialog. Not type-aware (GritQL): matches by
+// element name + attribute, so an aliased <Dialog> import would be missed — the same caveat as the other plugins.
+// See packages/ui/src/dialog/Dialog.tsx.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`<Dialog $props>$_</Dialog>` as $dialog where {
+  $props <: contains `minWidth="xs"`,
+  register_diagnostic(span=$dialog, severity="error", message="Don't pass minWidth='xs' to <Dialog> — it disables the built-in fullScreen-on-mobile behavior, leaving a cramped floating card that overflows narrow viewports. Remove the prop (the default already goes fullScreen on mobile and caps at sm on desktop). See packages/ui/src/dialog/Dialog.tsx.")
+}

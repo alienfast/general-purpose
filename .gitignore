@@ -1,0 +1,23 @@
+node_modules
+dist
+.turbo
+.storybook/dist
+.vitest
+*.log
+*.tsbuildinfo
+junit
+test-results
+tmp*
+
+# Secrets and machine-local settings never belong here.
+.env
+.env.*
+
+.claude/settings.local.json
+.claude/worktrees
+.claude/plans
+
+.idea
+.DS_Store
+.*.sw?
+.#*

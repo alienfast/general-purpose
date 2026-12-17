@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@alienfast/common": "workspace:*"
+  },
+  "devDependencies": {
+    "@alienfast/validation": "workspace:*"
+  },
+  "license": "UNLICENSED",
+  "name": "@alienfast/build-fixture",
+  "optionalDependencies": {
+    "@alienfast/ui": "workspace:*"
+  },
+  "private": true
+}

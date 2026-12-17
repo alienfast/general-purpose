@@ -1,0 +1,28 @@
+// A list row's label and its detail lines are MUI's `ListItemText` (`primary` / `secondary`), never assembled from
+// typography pieces. The two hand-rolled tells inside a row are a `<Strong>` label and a `<Caption>` coloured
+// `text.secondary` as its detail line; copies of them drift apart (bold here, regular there; one size here, another
+// there), which is why one shared component owns the look: regular primary, caption-sized secondary.
+//
+// Matches either tell inside a `<ListItem>` or `<ListItemButton>` in the same file, unless it already sits inside a
+// `ListItemText` (inline emphasis in a secondary line is fine). A row whose `ListItem` is rendered by another file is
+// not seen, so review covers those. Error severity. Not type-aware (GritQL matches by element name), so an aliased
+// import is missed — same caveat as the other JSX plugins. See .claude/rules/mui-list.md.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<Strong>$_</Strong>`,
+  `<Strong $_>$_</Strong>`,
+  `<Caption $props>$_</Caption>` where { $props <: contains `color: 'text.secondary'` }
+} as $hit where {
+  $hit <: within or {
+    `<ListItem $_>$_</ListItem>`,
+    `<ListItemButton $_>$_</ListItemButton>`
+  },
+  $hit <: not within or {
+    `<ListItemText $_ />`,
+    `<ListItemText $_>$_</ListItemText>`
+  },
+  register_diagnostic(span=$hit, severity="error", message="A list row's label and detail lines are ListItemText (primary / secondary), not a hand-rolled <Strong> or a text.secondary <Caption> — ListItemText gives every row the same look. See .claude/rules/mui-list.md.")
+}

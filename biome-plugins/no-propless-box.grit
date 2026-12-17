@@ -1,0 +1,24 @@
+// A propless `<Box>` renders an unstyled `<div>` and is always a smell — Box exists for `sx` styling, so a
+// Box with no props is doing nothing a plain element wouldn't. It's one of two things, and the fix differs:
+//
+//   - Redundant nesting (the Box's parent is a plain block, or the Box is a sole child) → delete it, use a
+//     fragment `<>…</>`. This is the case the rule is named for.
+//   - A grouping element that is a DIRECT child of a flex/grid parent (`<Stack>` / `<Container>`) → it is
+//     load-bearing (it's the flex/grid item, and it participates in the parent's spacing). Make it a `<Stack>`
+//     so it stays a real element — a fragment here collapses its children into the parent and breaks the layout.
+//
+// So do NOT blindly rewrite to a fragment; pick fragment vs. Stack by the parent. See .claude/rules/mui-layout.md.
+//
+// Error severity: a propless <Box> is never right — apply the context-dependent fix above (fragment or Stack).
+// Not type-aware (GritQL): matches `<Box>` by name, so an aliased import is missed — same caveat as the other
+// Box plugins.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<Box>$_</Box>`,
+  `<Box />`
+} as $box where {
+  register_diagnostic(span=$box, severity="error", message="Propless <Box> renders an unstyled <div> — Box is for sx styling. If it's redundant nesting, use a fragment <>…</>; if it groups children inside a flex/grid parent (Stack/Container), make it a <Stack> so it stays a real layout item. See .claude/rules/mui-layout.md.")
+}

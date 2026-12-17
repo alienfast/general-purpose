@@ -1,0 +1,40 @@
+// Use the narrowed `@alienfast/ui/typo` components (`H1`–`H6`, `Subtitle1/2`, `B1`, `B2`, `Caption`, `Overline`)
+// instead of `<Typography variant="…">` / `<P variant="…">` with a static string variant — the named component
+// makes the typographic role explicit and greppable. See .claude/rules/mui-typo.md.
+//
+// The "When NOT to convert" case stays legal by construction: a dynamic `variant={isLarge ? 'h4' : 'h6'}` isn't
+// a literal `variant="…"` so it's unmatched. A `component` prop is NOT an exemption — the narrowed components
+// accept `component` too (createTypography forwards it straight through), so `<P variant="subtitle1"
+// component="span">` still converts to `<Subtitle1 component="span">`. Only variants with a
+// narrowed twin are listed (button/inherit have none). GritQL can't bind a metavariable in a string-attribute
+// value, so the variants are enumerated literally (same technique as no-raw-error-alert). The literals are
+// double-quoted; a hand-written single-quoted `variant='h4'` isn't matched by the plugin alone, but Biome's JSX
+// formatter (`jsxQuoteStyle` → double) rewrites it to `variant="h4"` before this plugin runs in the combined
+// format+lint gate, so the combined gate still catches it. Not type-aware: matches by element NAME, so an aliased
+// import is missed — same caveat as the other JSX plugins.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<Typography $props />`,
+  `<Typography $props>$_</Typography>`,
+  `<P $props />`,
+  `<P $props>$_</P>`
+} as $node where {
+  $props <: contains or {
+    `variant="h1"`,
+    `variant="h2"`,
+    `variant="h3"`,
+    `variant="h4"`,
+    `variant="h5"`,
+    `variant="h6"`,
+    `variant="subtitle1"`,
+    `variant="subtitle2"`,
+    `variant="body1"`,
+    `variant="body2"`,
+    `variant="caption"`,
+    `variant="overline"`
+  },
+  register_diagnostic(span=$node, severity="error", message="Use the narrowed @alienfast/ui/typo component (H1–H6, Subtitle1/2, B1/B2, Caption, Overline) instead of a <Typography>/<P> with a static variant. See .claude/rules/mui-typo.md.")
+}

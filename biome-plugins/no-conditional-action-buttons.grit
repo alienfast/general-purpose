@@ -1,0 +1,36 @@
+// A row's action cluster (`ItemActionButtons` / `ActionButtons`, @alienfast/ui/list) must be rendered
+// UNCONDITIONALLY — never behind an external `{cond && <ItemActionButtons/>}` or `{cond ? <ItemActionButtons/> : …}`.
+// Show/hide gating at the element level makes rows structurally different from one another: an actionless row
+// drops the whole cluster, so its trailing grid slot collapses and everything laid out beside it (status
+// badges, status text) shifts out of alignment with rows that DO have actions. The cluster must always occupy
+// its fixed column so those columns line up across every row.
+//
+// The fix is to move the condition INSIDE `buckets` — gate each individual action (`...(cond ? [action] : [])`),
+// leaving an empty bucket that ActionButtons renders as a spacer. An all-empty buckets array still renders the
+// spacer column (ActionButtons never returns null for a buckets array), so the column holds its width. The one
+// legitimate reason to omit the cluster entirely is when NO row in the list can ever have an action — rare, and
+// then the whole column is simply absent for every row (still consistent), so drop the component, not gate it.
+//
+// Matches the direct conditional shapes only (`&&`, and either ternary branch) where the branch IS the element;
+// a genuinely-exceptional case takes a `// biome-ignore lint/plugin:` with rationale. Error severity. Not
+// type-aware (GritQL matches by element name), so an aliased import is missed — the usual JSX-plugin caveat.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+or {
+  `<ItemActionButtons $_ />`,
+  `<ItemActionButtons $_></ItemActionButtons>`,
+  `<ActionButtons $_ />`,
+  `<ActionButtons $_></ActionButtons>`
+} as $el where {
+  $el <: within or {
+    `$cond && $el`,
+    `$cond && ($el)`,
+    `$cond ? $el : $alt`,
+    `$cond ? ($el) : $alt`,
+    `$cond ? $alt : $el`,
+    `$cond ? $alt : ($el)`
+  },
+  register_diagnostic(span=$el, severity="error", message="Render <ItemActionButtons>/<ActionButtons> unconditionally — never `{cond && <ItemActionButtons/>}`. Gating it at the element level collapses the trailing column on actionless rows and misaligns status badges/text across rows. Move the condition inside `buckets` (`...(cond ? [action] : [])`); an empty bucket renders a spacer that holds the column. See .claude/rules/mui-list.md.")
+}

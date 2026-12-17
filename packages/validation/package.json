@@ -1,0 +1,102 @@
+{
+  "author": "AlienFast, LLC",
+  "dependencies": {
+    "@alienfast/common": "workspace:*",
+    "@alienfast/ui": "workspace:*",
+    "@types/shortid": "^2.2.0",
+    "final-form": "^5.0.1",
+    "libphonenumber-js": "^1.13.13",
+    "memoize-one": "^7.0.0",
+    "property-expr": "^2.0.6",
+    "shortid": "^2.2.17",
+    "yup": "v1.7.1"
+  },
+  "devDependencies": {
+    "@alienfast/logger": "^12.1.9",
+    "tsdown": "^0.23.0",
+    "vitest": "^5.0.3"
+  },
+  "exports": {
+    "./bareDomain": {
+      "@alienfast/source": "./src/bareDomain.ts",
+      "default": "./dist/bareDomain.js",
+      "types": "./dist/bareDomain.d.ts"
+    },
+    "./base": {
+      "@alienfast/source": "./src/base/index.ts",
+      "default": "./dist/base/index.js",
+      "types": "./dist/base/index.d.ts"
+    },
+    "./cssColor": {
+      "@alienfast/source": "./src/cssColor.ts",
+      "default": "./dist/cssColor.js",
+      "types": "./dist/cssColor.d.ts"
+    },
+    "./email": {
+      "@alienfast/source": "./src/email.ts",
+      "default": "./dist/email.js",
+      "types": "./dist/email.d.ts"
+    },
+    "./initialValueTest": {
+      "@alienfast/source": "./src/initialValueTest.ts",
+      "default": "./dist/initialValueTest.js",
+      "types": "./dist/initialValueTest.d.ts"
+    },
+    "./locales/*": "./locales/*",
+    "./localPhone": {
+      "@alienfast/source": "./src/localPhone.ts",
+      "default": "./dist/localPhone.js",
+      "types": "./dist/localPhone.d.ts"
+    },
+    "./package.json": "./package.json",
+    "./remotePhone": {
+      "@alienfast/source": "./src/remotePhone.ts",
+      "default": "./dist/remotePhone.js",
+      "types": "./dist/remotePhone.d.ts"
+    },
+    "./uniqueOrSelf": {
+      "@alienfast/source": "./src/uniqueOrSelf.ts",
+      "default": "./dist/uniqueOrSelf.js",
+      "types": "./dist/uniqueOrSelf.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "locales"
+  ],
+  "license": "UNLICENSED",
+  "name": "@alienfast/validation",
+  "peerDependencies": {
+    "@alienfast/logger": "*"
+  },
+  "private": true,
+  "scripts": {
+    "build": "tsdown",
+    "check-types": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "sideEffects": [
+    "./src/bareDomain.ts",
+    "./dist/bareDomain.js",
+    "./src/base/index.ts",
+    "./dist/base/index.js",
+    "./src/base/locale.ts",
+    "./dist/base/locale.js",
+    "./src/base/Validators.ts",
+    "./dist/base/Validators.js",
+    "./src/cssColor.ts",
+    "./dist/cssColor.js",
+    "./src/dependsOn.ts",
+    "./dist/dependsOn.js",
+    "./src/email.ts",
+    "./dist/email.js",
+    "./src/localPhone.ts",
+    "./dist/localPhone.js",
+    "./src/remotePhone.ts",
+    "./dist/remotePhone.js",
+    "./src/uniqueOrSelf.ts",
+    "./dist/uniqueOrSelf.js"
+  ],
+  "type": "module",
+  "version": "0.0.0"
+}

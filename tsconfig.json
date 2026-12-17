@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "display": "Root configs, scripts and .storybook; each package type-checks on its own through turbo",
+  "exclude": ["node_modules", "**/dist", "**/node_modules"],
+  "extends": "./tsconfig.base.json",
+  "include": [".storybook/**/*", "scripts/**/*.ts", "typings/**/*", "*.ts", "packages/*/*.ts"]
+}

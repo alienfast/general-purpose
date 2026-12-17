@@ -1,0 +1,29 @@
+// A raw hex / rgb / hsl color literal in an `sx` color slot (`color`, `bgcolor`, `backgroundColor`, `background`,
+// `borderColor`, `outlineColor`, `textDecorationColor`) is always wrong — it doesn't track the theme, can't respond
+// to a palette change, and loses the semantic meaning a token carries. Map it to the nearest palette token via
+// dot-notation shorthand (`bgcolor: 'background.paper'`, `color: 'text.primary'`, `backgroundColor: 'grey.200'`);
+// if no token matches, add the color to the theme palette, don't hardcode it.
+// See .claude/rules/mui-sx.md.
+//
+// Scoped to values INSIDE an `sx={...}` attribute, so it does not fire on the palette definitions in
+// theme definitions, `styled()` bodies, or other non-`sx` style objects (print layouts legitimately use
+// absolute colors and pass `style`, not `sx`). Named CSS colors ('white', 'red') are NOT matched — 'inherit',
+// 'transparent', 'currentColor' are legitimate values and a name list would be noisy; those stay a review rule.
+// A color literal built in a helper function or module const and passed to sx also escapes (same helper-escape
+// caveat as the other sx plugins) — review covers those; a sanctioned absolute uses exactly that shape or a biome-ignore. The value regex is
+// full-string (GritQL `<:` regex semantics), so an embedded literal inside a longer string
+// (`border: '1px solid #eee'`) is not matched; all three quote styles (single, double, template literal) are.
+// GritQL emits ONE diagnostic per sx attribute (first match in document order) — fixing it reveals any further
+// hit on the next run, and a suppression only ever covers that first match. Error severity.
+
+engine biome(1.0)
+language js(typescript, jsx)
+
+`sx={$sx}` where {
+  $sx <: contains `$key: $value` where {
+    $key <: r"(?:color|bgcolor|backgroundColor|background|borderColor|outlineColor|textDecorationColor)",
+    $value <: r"['\"`](?:#[0-9a-fA-F]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\))['\"`]" as $literal where {
+      register_diagnostic(span=$literal, severity="error", message="Hardcoded color literal in an sx color slot — map it to a palette token via dot-notation shorthand (e.g. bgcolor: 'background.paper', backgroundColor: 'grey.200'); if no token fits, add the color to the theme palette. See .claude/rules/mui-sx.md.")
+    }
+  }
+}
