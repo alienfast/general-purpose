@@ -5,7 +5,7 @@
   "devDependencies": {
     "@alienfast/validation": "workspace:*"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "name": "@alienfast/build-fixture",
   "optionalDependencies": {
     "@alienfast/ui": "workspace:*"

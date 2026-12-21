@@ -1,7 +1,23 @@
 {
   "author": "AlienFast, LLC",
+  "auto": {
+    "email": "41898282+github-actions[bot]@users.noreply.github.com",
+    "name": "github-actions[bot]",
+    "plugins": [
+      [
+        "npm",
+        {
+          "setRcToken": false
+        }
+      ],
+      "all-contributors",
+      "first-time-contributor",
+      "released"
+    ]
+  },
   "devDependencies": {
     "@alienfast/biome-config": "^1.0.7",
+    "@alienfast/biome-plugins": "workspace:*",
     "@alienfast/common": "workspace:*",
     "@alienfast/form": "workspace:*",
     "@alienfast/logger": "^12.1.9",
@@ -10,6 +26,9 @@
     "@alienfast/storybook-addon-form": "^4.0.1",
     "@alienfast/tsconfig": "^1.0.8",
     "@alienfast/ui": "workspace:*",
+    "@auto-it/all-contributors": "^11.3.6",
+    "@auto-it/first-time-contributor": "^11.3.6",
+    "@auto-it/released": "^11.3.6",
     "@biomejs/biome": "^2.5.14",
     "@emotion/css": "^11.13.5",
     "@emotion/react": "^11.14.0",
@@ -28,9 +47,11 @@
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/browser": "^5.0.3",
     "@vitest/browser-playwright": "^5.0.3",
+    "auto": "^11.3.6",
     "i18next": "^27.0.0",
     "i18next-browser-languagedetector": "^8.2.1",
     "jscpd": "^5.4.1",
+    "lerna": "^10.1.3",
     "madge": "^8.0.0",
     "markdownlint-cli2": "^0.24.0",
     "next": "16.5.1",
@@ -53,10 +74,11 @@
   "engines": {
     "node": "^26"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "name": "general-purpose",
   "packageManager": "pnpm@12.28.0+sha512.1dbe73bc3b975a92803cb58b5e65e761ac22e60990e6bc5b5d89b73df616eec74aaee5f83290ddd628fec2988fe869fbfb88117f68a2c86c5d125bdab7321369",
   "private": true,
+  "repository": "https://github.com/alienfast/general-purpose",
   "scripts": {
     "build": "turbo run build --ui stream && node scripts/checks/check-exports.mjs --dist",
     "check": "run-p -c --aggregate-output check-types check-biome check-circular check-clones check-exports check-graph-unity check-story-export-repeats check-markdown-then-anchors test",
@@ -68,11 +90,13 @@
     "check-graph-unity": "node scripts/checks/check-graph-unity.mjs",
     "check-markdown": "markdownlint-cli2 --fix '**/*.md'",
     "check-markdown-then-anchors": "run-s check-markdown check-anchors",
+    "check-pack": "node scripts/checks/check-pack.mjs",
     "check-story-export-repeats": "node scripts/checks/check-story-export-repeats.mjs",
     "check-types": "run-p -c --aggregate-output check-types-packages check-types-root",
     "check-types-packages": "turbo run check-types --ui stream --continue",
     "check-types-root": "tsc --noEmit -p tsconfig.json",
     "clean": "node scripts/clean.mjs",
+    "release": "auto shipit",
     "storybook": "storybook dev -p 8006",
     "storybook-build": "storybook build --output-dir .storybook/dist",
     "test": "turbo run test --ui stream --continue",

@@ -6,6 +6,7 @@
     "libphonenumber-js": "^1.13.13",
     "lodash-es": "^4.18.1"
   },
+  "description": "Isomorphic helpers: dates, currency and phone formatting, URL host parsing, a small fetch wrapper, and i18next defaults.",
   "devDependencies": {
     "@alienfast/logger": "^12.1.9",
     "@types/lodash-es": "^4",
@@ -100,19 +101,28 @@
   "files": [
     "dist"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
   "name": "@alienfast/common",
   "peerDependencies": {
     "@alienfast/logger": "*",
     "i18next": "*"
   },
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "directory": "packages/common",
+    "type": "git",
+    "url": "git+https://github.com/alienfast/general-purpose.git"
+  },
   "scripts": {
     "build": "tsdown",
     "check-types": "tsc --noEmit",
+    "postpack": "node ../../scripts/pack.mjs postpack",
+    "prepack": "node ../../scripts/pack.mjs prepack",
     "test": "vitest run"
   },
   "sideEffects": false,
   "type": "module",
-  "version": "0.0.0"
+  "version": "12.0.0-0"
 }

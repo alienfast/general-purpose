@@ -20,6 +20,7 @@
     "strip-json-comments": "^5.0.3",
     "yargs": "^18.1.0"
   },
+  "description": "Node helpers: shell, git, npm and file utilities, environment loading, i18n resource loading, and commands that tag and prune container images.",
   "devDependencies": {
     "@alienfast/logger": "^12.1.9",
     "@alienfast/logger-node": "^12.1.9",
@@ -138,19 +139,28 @@
   "files": [
     "dist"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
   "name": "@alienfast/common-node",
   "peerDependencies": {
     "@alienfast/logger": "*",
     "@alienfast/logger-node": "*"
   },
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "directory": "packages/common-node",
+    "type": "git",
+    "url": "git+https://github.com/alienfast/general-purpose.git"
+  },
   "scripts": {
     "build": "tsdown",
     "check-types": "tsc --noEmit",
+    "postpack": "node ../../scripts/pack.mjs postpack",
+    "prepack": "node ../../scripts/pack.mjs prepack",
     "test": "NOLOG=true vitest run"
   },
   "sideEffects": false,
   "type": "module",
-  "version": "0.0.0"
+  "version": "12.0.0-0"
 }

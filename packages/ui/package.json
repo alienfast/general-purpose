@@ -12,6 +12,7 @@
     "query-string": "^10.0.0",
     "react-final-form": "^7.0.1"
   },
+  "description": "React components and hooks on MUI and Next.js: dialogs, lists, menus, tooltips, notifications, error pages, and test helpers.",
   "devDependencies": {
     "@alienfast/logger": "^12.1.9",
     "@emotion/css": "^11.13.5",
@@ -498,17 +499,17 @@
     "dist",
     "locales"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
   "name": "@alienfast/ui",
   "peerDependencies": {
     "@alienfast/logger": "*",
     "@emotion/css": "*",
     "@emotion/react": "*",
     "@emotion/styled": "*",
-    "@mui/icons-material": "9.6.0",
-    "@mui/material": "9.6.0",
-    "@mui/system": "9.6.0",
-    "@mui/utils": "9.6.0",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "@mui/system": "^9.6.0",
+    "@mui/utils": "^9.6.0",
     "@sinonjs/fake-timers": "^15.4.0",
     "i18next": "*",
     "next": "*",
@@ -525,10 +526,19 @@
       "optional": true
     }
   },
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "directory": "packages/ui",
+    "type": "git",
+    "url": "git+https://github.com/alienfast/general-purpose.git"
+  },
   "scripts": {
     "build": "tsdown",
     "check-types": "tsc --noEmit",
+    "postpack": "node ../../scripts/pack.mjs postpack",
+    "prepack": "node ../../scripts/pack.mjs prepack",
     "test": "vitest run"
   },
   "sideEffects": [
@@ -542,5 +552,5 @@
     "./dist/host.js"
   ],
   "type": "module",
-  "version": "0.0.0"
+  "version": "12.0.0-0"
 }

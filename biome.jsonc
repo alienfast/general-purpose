@@ -150,21 +150,21 @@
       // file EXCEPT the @alienfast/form wrapper boundary (packages/form/src/selection/**, which renders <FormGroup>/<FormLabel> legitimately).
       // See .claude/rules/form.md.
       "includes": ["**", "!packages/form/src/selection/**"],
-      "plugins": ["./biome-plugins/no-mui-form-group.grit"]
+      "plugins": ["@alienfast/biome-plugins/no-mui-form-group"]
     },
     {
       // `no-fixed-min-width` bans a fixed px `minWidth` >= 100 in an `sx` prop (a reflow hazard: it forces a floor the content can't shrink below).
       // Scoped via overrides[].plugins (ADDITIVE) so it can exempt the style-guide showcase, whose raw-MUI Table examples legitimately use a fixed
       // minWidth. See .claude/rules/mui-layout.md.
       "includes": ["**", "!packages/ui/src/style-guide/**"],
-      "plugins": ["./biome-plugins/no-fixed-min-width.grit"]
+      "plugins": ["@alienfast/biome-plugins/no-fixed-min-width"]
     },
     {
       // `no-unguarded-per-key-typing` bans a `userEvent.type` / `userEvent.keyboard` call without `stopWhenDetached`, which keeps a timed-out play from
       // typing into the next story. Scoped via overrides[].plugins (ADDITIVE) to every source file under packages/*/src: only story, play-helper and test
       // files import `userEvent`, so the wide scope costs nothing and a new helper is covered without a config edit. See .claude/rules/storybook.md.
       "includes": ["packages/*/src/**"],
-      "plugins": ["./biome-plugins/no-unguarded-per-key-typing.grit"]
+      "plugins": ["@alienfast/biome-plugins/no-unguarded-per-key-typing"]
     },
     {
       // `no-storybook-test-bypass` bans `@testing-library/user-event` and `@testing-library/dom` imports and `uninstrumentedUserEvent`, so a story or play
@@ -173,7 +173,7 @@
       // REPLACES that rule's options wholesale, so it would drop the MUI bans above (and the boundary overrides would drop it). See
       // .claude/rules/storybook.md.
       "includes": ["packages/*/src/**", "!**/*.test.ts", "!**/*.test.tsx"],
-      "plugins": ["./biome-plugins/no-storybook-test-bypass.grit"]
+      "plugins": ["@alienfast/biome-plugins/no-storybook-test-bypass"]
     },
     {
       // `no-promise-with-resolvers` bans `Promise.withResolvers`: Next does not polyfill it for the browsers it serves, so shipped code throws on older
@@ -185,39 +185,39 @@
         "!**/*.stories.tsx",
         "!**/*.stories.shared.tsx"
       ],
-      "plugins": ["./biome-plugins/no-promise-with-resolvers.grit"]
+      "plugins": ["@alienfast/biome-plugins/no-promise-with-resolvers"]
     }
   ],
   "plugins": [
-    "./biome-plugins/no-box-component-span.grit",
-    "./biome-plugins/no-box-for-layout.grit",
-    "./biome-plugins/no-column-container.grit",
-    "./biome-plugins/no-conditional-action-buttons.grit",
-    "./biome-plugins/prefer-item-action-buttons.grit",
-    "./biome-plugins/no-dialog-minwidth-xs.grit",
-    "./biome-plugins/no-dotted-color-typography.grit",
-    "./biome-plugins/no-empty-use-translation.grit",
-    "./biome-plugins/no-error-color-typography.grit",
-    "./biome-plugins/no-faux-grid-item.grit",
-    "./biome-plugins/no-form-error-literal-key.grit",
-    "./biome-plugins/no-form-field-fullwidth.grit",
-    "./biome-plugins/no-form-field-text-props.grit",
-    "./biome-plugins/no-icon-flexshrink.grit",
-    "./biome-plugins/no-icon-sx-color.grit",
-    "./biome-plugins/no-icon-sx-fontsize.grit",
-    "./biome-plugins/no-import-meta-env.grit",
-    "./biome-plugins/no-list-item-secondary-action.grit",
-    "./biome-plugins/no-nowrap-flowing-text.grit",
-    "./biome-plugins/no-propless-box.grit",
-    "./biome-plugins/no-raw-alert-title.grit",
-    "./biome-plugins/no-raw-error-alert.grit",
-    "./biome-plugins/no-sx-color-literal.grit",
-    "./biome-plugins/no-t-fallback-string.grit",
-    "./biome-plugins/no-theme-fn-in-sx.grit",
-    "./biome-plugins/no-trans-component.grit",
-    "./biome-plugins/no-typo-style-override.grit",
-    "./biome-plugins/no-typography-variant.grit",
-    "./biome-plugins/prefer-list-item-text.grit",
-    "./biome-plugins/prefer-ui-icon-button.grit"
+    "@alienfast/biome-plugins/no-box-component-span",
+    "@alienfast/biome-plugins/no-box-for-layout",
+    "@alienfast/biome-plugins/no-column-container",
+    "@alienfast/biome-plugins/no-conditional-action-buttons",
+    "@alienfast/biome-plugins/prefer-item-action-buttons",
+    "@alienfast/biome-plugins/no-dialog-minwidth-xs",
+    "@alienfast/biome-plugins/no-dotted-color-typography",
+    "@alienfast/biome-plugins/no-empty-use-translation",
+    "@alienfast/biome-plugins/no-error-color-typography",
+    "@alienfast/biome-plugins/no-faux-grid-item",
+    "@alienfast/biome-plugins/no-form-error-literal-key",
+    "@alienfast/biome-plugins/no-form-field-fullwidth",
+    "@alienfast/biome-plugins/no-form-field-text-props",
+    "@alienfast/biome-plugins/no-icon-flexshrink",
+    "@alienfast/biome-plugins/no-icon-sx-color",
+    "@alienfast/biome-plugins/no-icon-sx-fontsize",
+    "@alienfast/biome-plugins/no-import-meta-env",
+    "@alienfast/biome-plugins/no-list-item-secondary-action",
+    "@alienfast/biome-plugins/no-nowrap-flowing-text",
+    "@alienfast/biome-plugins/no-propless-box",
+    "@alienfast/biome-plugins/no-raw-alert-title",
+    "@alienfast/biome-plugins/no-raw-error-alert",
+    "@alienfast/biome-plugins/no-sx-color-literal",
+    "@alienfast/biome-plugins/no-t-fallback-string",
+    "@alienfast/biome-plugins/no-theme-fn-in-sx",
+    "@alienfast/biome-plugins/no-trans-component",
+    "@alienfast/biome-plugins/no-typo-style-override",
+    "@alienfast/biome-plugins/no-typography-variant",
+    "@alienfast/biome-plugins/prefer-list-item-text",
+    "@alienfast/biome-plugins/prefer-ui-icon-button"
   ]
 }

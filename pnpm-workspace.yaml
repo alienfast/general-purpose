@@ -34,6 +34,8 @@ blockExoticSubdeps: true
 # pnpm blocks dependency build scripts by default; only packages mapped to `true` may run them.
 allowBuilds:
   esbuild: true
+  # lerna's dependency. Its postinstall only warms a cache, and the release runs without it.
+  nx: false
   sharp: true
 
 publicHoistPattern:

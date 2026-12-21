@@ -22,6 +22,9 @@ paths:
 Caret is the default. Exact pins exist only to coordinate churn-prone packages that must move together: the `@mui/*` set, `next`, `@types/node`. Move the
 whole set in one change.
 
+Those pins are for this workspace's own install (`devDependencies`). A `peerDependencies` range is what a consumer must satisfy, so it is never exact:
+caret from the version the workspace builds and tests against, raised when the dev pin moves.
+
 ## Holds
 
 A version hold (a ceiling in the update tool's config) is for a version that something outside this repository has to take first: an upstream peer range, a

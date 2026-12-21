@@ -11,6 +11,7 @@
     "shortid": "^2.2.17",
     "yup": "v1.7.1"
   },
+  "description": "Yup with extra string validators and the glue that runs a schema as a field validator.",
   "devDependencies": {
     "@alienfast/logger": "^12.1.9",
     "tsdown": "^0.23.0",
@@ -64,15 +65,24 @@
     "dist",
     "locales"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
   "name": "@alienfast/validation",
   "peerDependencies": {
     "@alienfast/logger": "*"
   },
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "directory": "packages/validation",
+    "type": "git",
+    "url": "git+https://github.com/alienfast/general-purpose.git"
+  },
   "scripts": {
     "build": "tsdown",
     "check-types": "tsc --noEmit",
+    "postpack": "node ../../scripts/pack.mjs postpack",
+    "prepack": "node ../../scripts/pack.mjs prepack",
     "test": "vitest run"
   },
   "sideEffects": [
@@ -98,5 +108,5 @@
     "./dist/uniqueOrSelf.js"
   ],
   "type": "module",
-  "version": "0.0.0"
+  "version": "12.0.0-0"
 }

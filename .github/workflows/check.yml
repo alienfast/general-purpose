@@ -2,8 +2,7 @@ name: Check
 
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
@@ -21,15 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # check-clones compares against the merge base
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           cache: pnpm
           node-version-file: .node-version
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
           path: .turbo/cache
@@ -39,6 +38,7 @@ jobs:
       # The Biome and markdown steps of `pnpm check` fix what they can, so a fixable violation shows up as a diff and not as a failure.
       - run: git diff --exit-code
       - run: pnpm build
+      - run: pnpm check-pack
 
   storybook:
     runs-on: ubuntu-latest
@@ -47,9 +47,9 @@ jobs:
       # Headless chromium leaks shared-memory files into TMPDIR until a garbage collection, which Vitest forces only below this much free disk.
       VITEST_CHROMIUM_GC_DISK_THRESHOLD_GB: 1024
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           cache: pnpm
           node-version-file: .node-version
