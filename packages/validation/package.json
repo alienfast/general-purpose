@@ -59,6 +59,11 @@
       "@alienfast/source": "./src/uniqueOrSelf.ts",
       "default": "./dist/uniqueOrSelf.js",
       "types": "./dist/uniqueOrSelf.d.ts"
+    },
+    "./url": {
+      "@alienfast/source": "./src/url.ts",
+      "default": "./dist/url.js",
+      "types": "./dist/url.d.ts"
     }
   },
   "files": [
@@ -105,7 +110,9 @@
     "./src/remotePhone.ts",
     "./dist/remotePhone.js",
     "./src/uniqueOrSelf.ts",
-    "./dist/uniqueOrSelf.js"
+    "./dist/uniqueOrSelf.js",
+    "./src/url.ts",
+    "./dist/url.js"
   ],
   "type": "module",
   "version": "12.0.0-0"

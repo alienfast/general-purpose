@@ -6,6 +6,7 @@ import '../bareDomain.ts'
 import '../email.ts'
 import '../localPhone.ts'
 import '../uniqueOrSelf.ts'
+import '../url.ts'
 
 import type { ValidateOptions } from 'yup'
 
