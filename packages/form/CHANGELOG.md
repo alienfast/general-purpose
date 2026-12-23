@@ -1,3 +1,53 @@
+# v13.0.0 (Wed Dec 23 2026)
+
+### Release Notes
+
+#### feat(ui)!: take the current path from the host instead of next/navigation ([#4](https://github.com/alienfast/general-purpose/pull/4))
+
+`@alienfast/ui` no longer imports from Next.js and no longer lists `next` as a peer. Breaking for a host that provides `TenantNavigationContext`: the value must add `pathname`, the router's current path, which active links and `PathCollapse` match against. It has to update on navigation, or active links go stale. In a Next host:
+
+```tsx
+const pathname = usePathname()
+// ...
+<TenantNavigationContext value={{ pathname, push, pushTo, tenantName }}>
+```
+
+TypeScript reports a provider that lacks it. A `to` link rendered with no provider still has its `href`, but is never marked active; before, it matched against Next's own path. Clicking one already threw. The README's "Links and the router" section has a complete provider for a Next host.
+
+#### feat(ui): publish the style guide's stories ([#5](https://github.com/alienfast/general-purpose/pull/5))
+
+`@alienfast/ui` ships the style guide's spec stories (`dist/style-guide/*.stories.js`), so a host's Storybook can show them under its own theme. Adding them takes a `stories` glob through `node_modules` and a `viteFinal` that moves `build.outDir` off `dist`; the README has both.
+
+#### fix(form): stop Form importing the optional Storybook addon ([#3](https://github.com/alienfast/general-purpose/pull/3))
+
+`Form` no longer imports the optional `@alienfast/storybook-addon-form`, so an app without the addon builds. Apps need no change. A Storybook that uses the addon's panel now provides the spy through `@alienfast/form/FormDebugSpyContext`; the README shows the decorator.
+
+#### Add Attachments and AttachmentsField file upload controls ([#2](https://github.com/alienfast/general-purpose/pull/2))
+
+New file upload controls in `@alienfast/form`. `Attachments` uploads and deletes as soon as the user acts, through `onUpload` and `onDelete`. `AttachmentsField` stages files in a form until it is submitted; the form's schema validates it and its text comes from the field name. Both take many files, or one with `multiple={false}`, where a drop replaces the file. Their English text is the new `Attachments` namespace (`locales/en/Attachments.yml`): a host that supplies its own locale files adds it.
+
+---
+
+#### 💥 Breaking Change
+
+- feat(ui)!: take the current path from the host instead of next/navigation [#4](https://github.com/alienfast/general-purpose/pull/4) ([@rosskevin](https://github.com/rosskevin))
+
+#### 🐛 Bug Fix
+
+- fix(common): import dayjs plugins by file name [#6](https://github.com/alienfast/general-purpose/pull/6) ([@rosskevin](https://github.com/rosskevin))
+- feat(ui): publish the style guide's stories [#5](https://github.com/alienfast/general-purpose/pull/5) ([@rosskevin](https://github.com/rosskevin))
+- fix(form): stop Form importing the optional Storybook addon [#3](https://github.com/alienfast/general-purpose/pull/3) ([@rosskevin](https://github.com/rosskevin))
+- Add Attachments and AttachmentsField file upload controls [#2](https://github.com/alienfast/general-purpose/pull/2) ([@rosskevin](https://github.com/rosskevin))
+- feat(form): build AttachmentsField on useControl and settle the Attachments API ([@rosskevin](https://github.com/rosskevin))
+- fix(form): stop Form importing the optional Storybook addon ([@rosskevin](https://github.com/rosskevin))
+- feat(form): add Attachments and AttachmentsField ([@rosskevin](https://github.com/rosskevin))
+
+#### Authors: 1
+
+- Kevin Ross ([@rosskevin](https://github.com/rosskevin))
+
+---
+
 # v12.0.0 (Wed Dec 23 2026)
 
 :tada: This release contains work from a new contributor! :tada:
