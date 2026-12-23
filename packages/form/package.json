@@ -10,6 +10,7 @@
     "final-form": "^5.0.1",
     "final-form-arrays": "^4.0.1",
     "libphonenumber-js": "^1.13.13",
+    "react-dropzone": "^20.1.2",
     "react-final-form": "^7.0.1",
     "react-number-format": "^5.4.5",
     "type-fest": "^6.0.0",
@@ -39,6 +40,21 @@
     "vitest": "^5.0.3"
   },
   "exports": {
+    "./AttachmentActionError": {
+      "@alienfast/source": "./src/file/AttachmentActionError.ts",
+      "default": "./dist/file/AttachmentActionError.js",
+      "types": "./dist/file/AttachmentActionError.d.ts"
+    },
+    "./Attachments": {
+      "@alienfast/source": "./src/file/Attachments.tsx",
+      "default": "./dist/file/Attachments.js",
+      "types": "./dist/file/Attachments.d.ts"
+    },
+    "./AttachmentsField": {
+      "@alienfast/source": "./src/file/AttachmentsField.tsx",
+      "default": "./dist/file/AttachmentsField.js",
+      "types": "./dist/file/AttachmentsField.d.ts"
+    },
     "./auto-complete": {
       "@alienfast/source": "./src/auto-complete/index.ts",
       "default": "./dist/auto-complete/index.js",

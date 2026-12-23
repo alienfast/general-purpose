@@ -1,5 +1,12 @@
+attachmentsInFlight: Waiting for the attachments to update…
 cancel: Cancel
 date: Date
 datetime: Date and time
+delete: Delete
+dragAndDropMore: Drag and drop additional files
 invalidDate: Date must be in the format MM/DD/YYYY
+noAttachments: No documents found
+noAttachmentsDragPrompt: No documents found - drag and drop files
 notes: Notes
+onlyOneFileAllowed: Only one file allowed
+unsupportedFileType: Unsupported file type
