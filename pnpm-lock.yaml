@@ -283,6 +283,9 @@ importers:
       auto:
         specifier: ^11.3.6
         version: 11.3.6(@types/node@26.6.11)(typescript@7.0.2)
+      es-module-lexer:
+        specifier: ^2.3.2
+        version: 2.3.2
       i18next:
         specifier: ^27.0.0
         version: 27.2.11(typescript@7.0.2)
@@ -3116,6 +3119,7 @@ packages:
   all-contributors-cli@6.19.0:
     resolution: {integrity: sha512-QJN4iLeTeYpTZJES8XFTzQ+itA1qSyBbxLapJLtwrnY+kipyRhCX49fS/s/qftQQym9XLATMZUpUeEeJSox1sw==}
     engines: {node: '>=4'}
+    deprecated: This package has been renamed to @all-contributors/cli. Please replace your current usage with the new package to continue receiving updates.
     hasBin: true
 
   ansi-colors@4.1.3:

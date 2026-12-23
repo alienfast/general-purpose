@@ -29,7 +29,7 @@ Run every `pnpm` command from the repository root.
 pnpm check                 # the whole gate, parallel lanes (below)
 pnpm check-types           # turbo check-types per package, plus the root tsconfig
 pnpm check-biome           # biome check --write (fixes in place)
-pnpm build                 # turbo build, then check-exports --dist
+pnpm build                 # turbo build, then check-exports --dist and check-dist-imports
 pnpm check-pack            # packs every published package and verifies the tarballs (needs a build)
 pnpm test                  # vitest per package through turbo
 pnpm test-storybook        # every story as a browser test (headless Chromium)
@@ -67,6 +67,8 @@ Plain `node scripts/checks/<name>.mjs` from the root; each takes `--self-test` w
 - `check-graph-unity.mjs`: one lockfile snapshot key per hub package ([dependencies.md](.claude/rules/dependencies.md)).
 - `check-anchors.mjs`: markdown link anchors resolve.
 - `check-exports.mjs`: package `exports` match the files.
+- `check-dist-imports.mjs`: every import in every shipped `dist` module resolves under Node's own ESM resolver, every bare one is a dependency or
+  peer, and only the modules in its `OPT_IN` list reach an optional peer. It needs `dist`, so `pnpm build` runs it rather than `pnpm check`.
 - `check-pack.mjs`: every published tarball carries its license and ships each target its manifest names. Not part of `pnpm check`, since it needs `dist`.
 
 ## Conventions
