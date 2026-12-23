@@ -7,9 +7,9 @@ export default defineConfig({
   entry: [
     'src/**/*.{ts,tsx}',
     '!src/**/*.test.{ts,tsx}',
-    '!src/**/*.behavior.stories.tsx',
-    '!src/!(style-guide)/**/*.stories{,.shared}.tsx',
-    '!src/*.stories.tsx',
+    '!src/**/*.behavior.stories.{ts,tsx}',
+    '!src/!(style-guide)/**/*.stories{,.shared}.{ts,tsx}',
+    '!src/*.stories{,.shared}.{ts,tsx}',
     '!src/**/__tests__/**',
   ],
 })
