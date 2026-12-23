@@ -309,20 +309,60 @@
       "default": "./dist/stepper/StepManager.js",
       "types": "./dist/stepper/StepManager.d.ts"
     },
+    "./style-guide/Alert.stories": {
+      "@alienfast/source": "./src/style-guide/Alert.stories.tsx",
+      "default": "./dist/style-guide/Alert.stories.js",
+      "types": "./dist/style-guide/Alert.stories.d.ts"
+    },
     "./style-guide/ButtonShowcase": {
       "@alienfast/source": "./src/style-guide/ButtonShowcase.tsx",
       "default": "./dist/style-guide/ButtonShowcase.js",
       "types": "./dist/style-guide/ButtonShowcase.d.ts"
+    },
+    "./style-guide/Buttons.stories": {
+      "@alienfast/source": "./src/style-guide/Buttons.stories.tsx",
+      "default": "./dist/style-guide/Buttons.stories.js",
+      "types": "./dist/style-guide/Buttons.stories.d.ts"
+    },
+    "./style-guide/Card.stories": {
+      "@alienfast/source": "./src/style-guide/Card.stories.tsx",
+      "default": "./dist/style-guide/Card.stories.js",
+      "types": "./dist/style-guide/Card.stories.d.ts"
+    },
+    "./style-guide/Chip.stories": {
+      "@alienfast/source": "./src/style-guide/Chip.stories.tsx",
+      "default": "./dist/style-guide/Chip.stories.js",
+      "types": "./dist/style-guide/Chip.stories.d.ts"
     },
     "./style-guide/ChipShowcase": {
       "@alienfast/source": "./src/style-guide/ChipShowcase.tsx",
       "default": "./dist/style-guide/ChipShowcase.js",
       "types": "./dist/style-guide/ChipShowcase.d.ts"
     },
+    "./style-guide/List.stories": {
+      "@alienfast/source": "./src/style-guide/List.stories.tsx",
+      "default": "./dist/style-guide/List.stories.js",
+      "types": "./dist/style-guide/List.stories.d.ts"
+    },
+    "./style-guide/Palette.stories": {
+      "@alienfast/source": "./src/style-guide/Palette.stories.tsx",
+      "default": "./dist/style-guide/Palette.stories.js",
+      "types": "./dist/style-guide/Palette.stories.d.ts"
+    },
     "./style-guide/PaletteShowcase": {
       "@alienfast/source": "./src/style-guide/PaletteShowcase.tsx",
       "default": "./dist/style-guide/PaletteShowcase.js",
       "types": "./dist/style-guide/PaletteShowcase.d.ts"
+    },
+    "./style-guide/Table.stories": {
+      "@alienfast/source": "./src/style-guide/Table.stories.tsx",
+      "default": "./dist/style-guide/Table.stories.js",
+      "types": "./dist/style-guide/Table.stories.d.ts"
+    },
+    "./style-guide/Typography.stories": {
+      "@alienfast/source": "./src/style-guide/Typography.stories.tsx",
+      "default": "./dist/style-guide/Typography.stories.js",
+      "types": "./dist/style-guide/Typography.stories.d.ts"
     },
     "./style-guide/TypographyShowcase": {
       "@alienfast/source": "./src/style-guide/TypographyShowcase.tsx",
@@ -511,6 +551,7 @@
     "@mui/system": "^9.6.0",
     "@mui/utils": "^9.6.0",
     "@sinonjs/fake-timers": "^15.4.0",
+    "@storybook/nextjs-vite": "^11.0.0",
     "i18next": "*",
     "next": "*",
     "react": "^19.0.0",
@@ -520,6 +561,9 @@
   },
   "peerDependenciesMeta": {
     "@sinonjs/fake-timers": {
+      "optional": true
+    },
+    "@storybook/nextjs-vite": {
       "optional": true
     },
     "storybook": {
