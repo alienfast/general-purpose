@@ -5,7 +5,12 @@ import { LocalizationProvider } from '@mui/x-date-pickers'
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs'
 import type { ReactNode } from 'react'
 
-const tenantNavigation = { push: () => {}, pushTo: () => {}, tenantName: 'mock-tenant' }
+const tenantNavigation = {
+  pathname: '/',
+  push: () => {},
+  pushTo: () => {},
+  tenantName: 'mock-tenant',
+}
 
 /** The providers a host application mounts at its root. */
 export function MockedRoot({ children, theme }: { children?: ReactNode; theme: Theme }) {

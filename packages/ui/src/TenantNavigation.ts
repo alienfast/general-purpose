@@ -10,9 +10,13 @@ import type { AppLocationDescriptor } from './navigation.ts'
  * - `pushTo` navigates to a specific tenant (for cross-tenant switches), including the unprefixed 'public' routes
  *   that sit outside any tenant: `pushTo('public', '/sign-in')`.
  *
- * The host supplies the provider; `useClick` throws when a `to` is given and none is present.
+ * - `pathname` is the current path, which active links and `PathCollapse` match against
+ *
+ * The host supplies the provider, wired to whichever router it uses; `useClick` throws on a click when a `to` is given and none is present.
  */
 export interface TenantNavigationContextArgs {
+  /** The router's current path, without query or hash. It must be reactive (Next's `usePathname()`, say), or active links go stale after a navigation. */
+  pathname: string
   tenantName: string
   /** Navigate within the current tenant. Auto-prefixes the tenant path. */
   push: (location: AppLocationDescriptor) => void

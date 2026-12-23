@@ -598,9 +598,6 @@ importers:
       mitt:
         specifier: ^3.0.1
         version: 3.0.1
-      next:
-        specifier: '*'
-        version: 16.5.1(@types/node@26.6.11)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       query-string:
         specifier: ^10.0.0
         version: 10.0.0

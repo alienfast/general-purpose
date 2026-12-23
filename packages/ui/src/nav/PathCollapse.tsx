@@ -1,6 +1,5 @@
 import { Logger } from '@alienfast/logger'
 import { type ButtonBaseProps, Collapse } from '@mui/material'
-import { usePathname } from 'next/navigation'
 import type { ReactElement, ReactNode, Ref } from 'react'
 
 import { matchesPathname } from '../navigation.ts'
@@ -23,8 +22,7 @@ export interface PathCollapseProps {
 export const PathCollapse = (props: PathCollapseProps) => {
   // do not allow onClick to be passed through as it will close the drawer
   const { button, children, open, to, tenantName: tenantNameProp, ref } = props
-  const pathname = usePathname()
-  const { tenantName } = useTenantNavigation()
+  const { pathname, tenantName } = useTenantNavigation()
   const openCollapse =
     open || (to ? matchesPathname(false, pathname, to, tenantNameProp || tenantName) : false)
   // const [forceClose, setForceClose] = useState(false)

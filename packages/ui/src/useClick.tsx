@@ -2,7 +2,6 @@
 
 import { cx } from '@emotion/css'
 import { useEventCallback } from '@mui/material'
-import { usePathname } from 'next/navigation'
 import type {
   HTMLAttributeAnchorTarget,
   MouseEvent,
@@ -115,7 +114,6 @@ export const useClick = <T extends Clickable, P extends UseClickProps<T>>(
     tenantName,
     to,
   } = props
-  const pathname = usePathname()
   const tenantNav = useTenantNavigationOptional()
   let active = false
   let href: string | undefined
@@ -124,9 +122,12 @@ export const useClick = <T extends Clickable, P extends UseClickProps<T>>(
     // 'public' is prefixless, matching matchesPathname below and the host's tenant navigation (which handles the actual
     // click), so a /public-prefixed href is never built.
     href = tenantName && tenantName !== 'public' ? `/${tenantName}${resolved}` : resolved
-    active = activePrefix
-      ? matchesPathnamePrefix(pathname, toPathname(to), tenantName)
-      : matchesPathname(exact, pathname, toPathname(to), tenantName)
+    if (tenantNav) {
+      const { pathname } = tenantNav
+      active = activePrefix
+        ? matchesPathnamePrefix(pathname, toPathname(to), tenantName)
+        : matchesPathname(exact, pathname, toPathname(to), tenantName)
+    }
   }
 
   let className: string | undefined

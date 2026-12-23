@@ -8,7 +8,7 @@ A pnpm and Turborepo workspace of TypeScript packages from AlienFast, LLC, publi
 | [`@alienfast/common-node`](packages/common-node) | Node helpers: shell, git, npm and file utilities, environment loading, i18n resource loading, and commands that tag and prune container images |
 | [`@alienfast/validation`](packages/validation) | [Yup](https://github.com/jquense/yup) with extra string validators and the glue that runs a schema as a field validator |
 | [`@alienfast/form`](packages/form) | React form components and hooks on [Final Form](https://final-form.org) and [MUI](https://mui.com) |
-| [`@alienfast/ui`](packages/ui) | React components and hooks on MUI and Next.js: dialogs, lists, menus, tooltips, notifications, error pages, and test helpers |
+| [`@alienfast/ui`](packages/ui) | React components and hooks on MUI: dialogs, lists, menus, tooltips, notifications, error pages, and test helpers |
 | [`@alienfast/biome-plugins`](packages/biome-plugins) | [Biome](https://biomejs.dev) lint rules for code that uses `ui` and `form` |
 
 Each package depends only on the ones above it in this order: `common`, `ui`, `validation`, `form`. `common-node` and `biome-plugins` stand alone.
@@ -88,6 +88,32 @@ reports twice.
 
 The rules match by element name, so an aliased import slips past them. The bans on importing `Grid` and `Typography` from MUI are Biome's own
 `noRestrictedImports`, which is alias-safe: copy that block from [`biome.jsonc`](biome.jsonc).
+
+## Links and the router
+
+`ui` imports no router. A component that takes a `to` (`Link`, `Button`, `ListItemButton`, `MenuItem`, `PathCollapse`, ...) reads the current path and navigates
+through the `TenantNavigationContext` the host provides. An application that never passes `to` needs no provider. In a Next.js host:
+
+```tsx
+'use client'
+
+import { type AppLocationDescriptor, resolveHref } from '@alienfast/ui/navigation'
+import { TenantNavigationContext } from '@alienfast/ui/TenantNavigation'
+import { usePathname, useRouter } from 'next/navigation'
+import { type ReactNode, useMemo } from 'react'
+
+export function NavigationProvider({ children, tenantName }: { children: ReactNode; tenantName: string }) {
+  const pathname = usePathname()
+  const router = useRouter()
+  const navigation = useMemo(() => {
+    const pushTo = (name: string, to: AppLocationDescriptor) =>
+      router.push(name === 'public' ? resolveHref(to) : `/${name}${resolveHref(to)}`)
+    return { pathname, push: (to: AppLocationDescriptor) => pushTo(tenantName, to), pushTo, tenantName }
+  }, [pathname, router, tenantName])
+
+  return <TenantNavigationContext value={navigation}>{children}</TenantNavigationContext>
+}
+```
 
 ## Releasing
 
