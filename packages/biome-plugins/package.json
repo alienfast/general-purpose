@@ -31,5 +31,5 @@
     "postpack": "node ../../scripts/pack.mjs postpack",
     "prepack": "node ../../scripts/pack.mjs prepack"
   },
-  "version": "12.0.0"
+  "version": "13.0.0"
 }
