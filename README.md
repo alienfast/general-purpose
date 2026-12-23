@@ -51,6 +51,27 @@ All packages are released together at one version, and each depends on its sibli
 The components are styled through the host's MUI theme. Two things differ from stock MUI: each palette color's `.light` should be a pale surface tint that text stays
 readable on (which also means giving an outlined `Alert` its own border color), and `Stack` should have a default `spacing`. [`.storybook/theme.ts`](.storybook/theme.ts) is a working example.
 
+To see a form's values and errors in Storybook, install `@alienfast/storybook-addon-form`, list it in the `addons` of `.storybook/main.ts`, and provide the spy
+in a decorator of `.storybook/preview.tsx`. An app that does not use the addon needs none of this.
+
+```tsx
+import { FormDebugSpyContext } from '@alienfast/form/FormDebugSpyContext'
+import StorybookFormSpy from '@alienfast/form/StorybookFormSpy'
+import type { Preview } from '@storybook/react-vite' // your Storybook framework's package
+
+const preview: Preview = {
+  decorators: [
+    (Story) => (
+      <FormDebugSpyContext value={StorybookFormSpy}>
+        <Story />
+      </FormDebugSpyContext>
+    ),
+  ],
+}
+
+export default preview
+```
+
 ## Lint rules
 
 `@alienfast/biome-plugins` ships the [GritQL](https://biomejs.dev/linter/plugins/) rules this repository lints itself with: use the `ui` and `form` wrappers

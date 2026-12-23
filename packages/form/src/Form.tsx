@@ -3,7 +3,6 @@ import { mergeWith, nonNullMerger } from '@alienfast/common/util/mergeWith'
 import { Logger } from '@alienfast/logger'
 import { inheritLayoutStyle } from '@alienfast/ui/Div'
 import type { Stylable } from '@alienfast/ui/ExtendMui'
-import { Suspense } from '@alienfast/ui/Suspense'
 import {
   type AnyObject,
   type ObjectSchema,
@@ -13,7 +12,15 @@ import {
 import { useEventCallback } from '@mui/material'
 import { FORM_ERROR } from 'final-form'
 
-import { lazy, memo, type ReactElement, type ReactNode, type Ref, useMemo, useRef } from 'react'
+import {
+  memo,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+  useContext,
+  useMemo,
+  useRef,
+} from 'react'
 import {
   Form as FForm,
   type FormProps as FFormProps,
@@ -25,6 +32,7 @@ import type { SetOptional } from 'type-fest'
 import warning from 'warning'
 
 import { FormContext } from './FormContext.ts'
+import { FormDebugSpyContext } from './FormDebugSpyContext.ts'
 import { createScrollToErrorDecorator } from './internal/createScrollToErrorDecorator.tsx'
 import { revalidateEntry } from './mutators.ts'
 import type { Labels, Margin } from './types.ts'
@@ -78,19 +86,12 @@ export interface FormProps<
   ref?: Ref<HTMLFormElement>
 }
 
-const envStorybook = process.env.STORYBOOK // string
-const envDev = process.env.NODE_ENV !== 'production'
-const shouldLoadStorybookSpy = envDev && envStorybook === 'true'
-
-// Lazy import at module level to avoid re-suspension on every render
-const StorybookFormSpy = lazy(() => import('./StorybookFormSpy.tsx'))
-
 /**
  * A Form element that provides:
  *  - a Final Form
  *  - a FormContext for field level validation
  *  - automatic scrolling to error
- *  - a Storybook addon for easier debugging in development.
+ *  - a slot for a debugging spy, such as the Storybook addon's (`FormDebugSpyContext`)
  */
 
 function FormComponent<
@@ -188,6 +189,7 @@ function FormComponent<
     return vo
   }, [initialValues, validateOptionsProp])
   const { t: defaultT } = useTranslation('common')
+  const DebugSpy = useContext(FormDebugSpyContext)
 
   return (
     <FormContext.Provider
@@ -223,31 +225,10 @@ function FormComponent<
                 {({ values }) => {
                   // Set updated values as `parent` so we can derive other values as `parent` for nested validations.
                   ;(validateOptions as any).parent = values
-
-                  log.debug(
-                    shouldLoadStorybookSpy
-                      ? 'Loading StorybookFormSpy'
-                      : 'Skipping StorybookFormSpy',
-                    '  envDev:',
-                    envDev,
-                    '(',
-                    typeof envDev,
-                    ') envStorybook:',
-                    envStorybook,
-                    '(',
-                    typeof envStorybook,
-                    ')',
-                  )
-                  if (shouldLoadStorybookSpy) {
-                    return (
-                      <Suspense>
-                        <StorybookFormSpy id={id} />
-                      </Suspense>
-                    )
-                  }
                   return null
                 }}
               </FormSpy>
+              {DebugSpy && <DebugSpy id={id} />}
             </form>
           )
         }}

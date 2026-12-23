@@ -2,6 +2,8 @@ import resources from 'virtual:i18next-loader'
 import { defaultI18NextOptions } from '@alienfast/common/i18n/defaultI18NextOptions'
 import { i18nextLogger } from '@alienfast/common/i18n/i18nextLogger'
 import { initializeDayjs } from '@alienfast/common/util/dates'
+import { FormDebugSpyContext } from '@alienfast/form/FormDebugSpyContext'
+import StorybookFormSpy from '@alienfast/form/StorybookFormSpy'
 import { initializeBrowserLogger } from '@alienfast/logger-browser'
 import type { Preview } from '@storybook/nextjs-vite'
 import { use } from 'i18next'
@@ -29,7 +31,9 @@ const preview: Preview = {
     (StoryFn) => (
       <I18nextProvider i18n={i18n}>
         <MockedRoot theme={theme}>
-          <StoryFn />
+          <FormDebugSpyContext value={StorybookFormSpy}>
+            <StoryFn />
+          </FormDebugSpyContext>
         </MockedRoot>
       </I18nextProvider>
     ),

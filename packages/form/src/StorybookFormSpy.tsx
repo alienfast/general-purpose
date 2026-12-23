@@ -8,14 +8,8 @@ const channel = addons.getChannel()
 
 const log = Logger.get('StorybookFormSpy')
 
-// Works in development.  If storybook environment, we want to grab addons so we can emit values to it.
-// Requires:
-//    new webpack.EnvironmentPlugin({
-//      STORYBOOK: true,
-//    }),
-
 /**
- * Emit errors and values to the Storybook addon for easier debugging in development.
+ * Emit errors and values to the Storybook addon for easier debugging in development. Provide it from the Storybook preview through `FormDebugSpyContext`.
  */
 function StorybookFormSpy(props: { id?: string }) {
   const { id } = props
