@@ -94,6 +94,11 @@
       "default": "./dist/FormContext.js",
       "types": "./dist/FormContext.d.ts"
     },
+    "./FormDebugSpyContext": {
+      "@alienfast/source": "./src/FormDebugSpyContext.ts",
+      "default": "./dist/FormDebugSpyContext.js",
+      "types": "./dist/FormDebugSpyContext.d.ts"
+    },
     "./ffPropsAreEqual": {
       "@alienfast/source": "./src/ffPropsAreEqual.ts",
       "default": "./dist/ffPropsAreEqual.js",
