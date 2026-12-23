@@ -4,7 +4,8 @@
 // guards against. See .claude/rules/form.md.
 //
 // Error severity: convert to `<SelectionGroup label=…>` (or fold the label into a @alienfast/form RadioGroup). The @alienfast/form
-// wrappers (packages/form/src/selection/**) render these legitimately and are exempted in biome.jsonc overrides. A genuine non-form use takes a `// biome-ignore lint/plugin:`.
+// wrappers (packages/form/src/selection/** and AttachmentsField) render these legitimately and are exempted in biome.jsonc overrides.
+// A genuine non-form use takes a `// biome-ignore lint/plugin:`.
 //
 // Scope: narrow on purpose. `FormGroup`/`FormLabel` exist ONLY to build a labeled field group, so they have near-zero
 // legitimate non-form use — unlike `Checkbox`/`Select`/`TextField`, which are common in list-selection/filter/imperative

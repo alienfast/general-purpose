@@ -45,7 +45,7 @@ named `FORM_ERROR`, which nothing renders. Show it with `DialogContentError` / `
 
 ## Controls
 
-- Use `SelectionGroup` / `RadioGroup` for grouped choices; the `no-mui-form-group` lint rule rejects a raw `<FormGroup>` / `<FormLabel>`. The one exempt
-  location is the selection implementation itself.
+- Use `SelectionGroup` / `RadioGroup` for grouped choices; the `no-mui-form-group` lint rule rejects a raw `<FormGroup>` / `<FormLabel>`. The exempt
+  locations are the selection implementation and `AttachmentsField`, whose labelled group wraps a dropzone.
 - `collapseHelperText` on a control reclaims the helper-text line when a form wants a denser layout.
 - Tests fill fields with `fireEvent.change`; per-key typing is only for behavior that depends on keystrokes ([storybook.md](storybook.md)).
