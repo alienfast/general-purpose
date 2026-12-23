@@ -55,12 +55,19 @@ in a decorator of `.storybook/preview.tsx`. An app that does not use the addon n
 ```tsx
 import { FormDebugSpyContext } from '@alienfast/form/FormDebugSpyContext'
 import StorybookFormSpy from '@alienfast/form/StorybookFormSpy'
+import type { Preview } from '@storybook/react-vite' // your Storybook framework's package
 
-const withFormSpy = (StoryFn) => (
-  <FormDebugSpyContext value={StorybookFormSpy}>
-    <StoryFn />
-  </FormDebugSpyContext>
-)
+const preview: Preview = {
+  decorators: [
+    (Story) => (
+      <FormDebugSpyContext value={StorybookFormSpy}>
+        <Story />
+      </FormDebugSpyContext>
+    ),
+  ],
+}
+
+export default preview
 ```
 
 ## Lint rules
