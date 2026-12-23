@@ -2,6 +2,7 @@
  * Assertion tests for Attachments, no Chromatic snapshots; visual states live in Attachments.stories.tsx.
  */
 
+import { Button } from '@alienfast/ui/button/Button'
 import { eventBus } from '@alienfast/ui/EventBus'
 import { Chromatic } from '@alienfast/ui/test/Chromatic'
 import { requireElement } from '@alienfast/ui/test/requireElement'
@@ -17,11 +18,15 @@ import {
   type AttachmentsStory,
   att,
   attachmentsMeta,
+  dropFiles,
   fileInput,
+  PDF_ONLY,
+  pdf,
+  png,
   sample,
+  useRowIds,
 } from './Attachments.stories.shared.tsx'
-import { Attachments, type AttachmentsProps } from './Attachments.tsx'
-import type { PersistedAttachment } from './AttachmentsBody.tsx'
+import { Attachments, type PersistedAttachment } from './Attachments.tsx'
 
 const meta = {
   ...attachmentsMeta,
@@ -36,23 +41,6 @@ const meta = {
 
 export default meta
 type Story = StoryObj<typeof meta>
-
-const PDF_ONLY: AttachmentsProps['accept'] = { 'application/pdf': ['.pdf'] }
-
-const pdf = (name: string) => new File(['a'], name, { type: 'application/pdf' })
-const png = (name: string) => new File(['a'], name, { type: 'image/png' })
-
-/**
- * Drops files on the dropzone through a real `DataTransfer` — react-dropzone reads the event via `file-selector`, so
- * a plain `{ dataTransfer: {...} }` object literal never fires `onDrop`.
- */
-const dropFiles = (canvasElement: HTMLElement, ...files: File[]) => {
-  const dropzone = fileInput(canvasElement).parentElement
-  if (!dropzone) throw new Error('file input has no dropzone parent')
-  const dataTransfer = new DataTransfer()
-  for (const file of files) dataTransfer.items.add(file)
-  dropzone.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }))
-}
 
 /** The drop was refused whole: its banner shows and no row was added. */
 const expectRefused = async (canvasElement: HTMLElement, banner: string) => {
@@ -181,7 +169,7 @@ export const SingleRejectsMultipleWrongType: Story = {
   render: () => <AttachmentsSingleStory accept={PDF_ONLY} attachment={null} />,
 }
 
-type UnmountTiming = 'none' | 'committed' | 'scheduled'
+type UnmountTiming = 'none' | 'committed' | 'scheduled' | 'afterPaint'
 
 interface FailureCase {
   message: string
@@ -204,6 +192,7 @@ const groupTestId = (timing: UnmountTiming, failure: FailureCase) => `${timing}-
  * An `Attachments` whose upload fails after a microtask. `committed` unmounts it with flushSync before the rejection settles, so `mounted.current` is already
  * false in `Attachments`' catch; `scheduled` only schedules the unmount, so the rejection's `setError` can land in the same commit as it. The group outlives
  * the unmount and records whether the file input was still in the DOM when the action threw, which is how a play knows which of the two paths it reached.
+ * `afterPaint` leaves the unmount to a Close button, which the play presses once the inline alert has painted.
  */
 function FailingUploadHost({ failure, unmount }: { failure: FailureCase; unmount: UnmountTiming }) {
   const [open, setOpen] = useState(true)
@@ -223,6 +212,7 @@ function FailingUploadHost({ failure, unmount }: { failure: FailureCase; unmount
   }
   return (
     <Stack data-testid={groupTestId(unmount, failure)} ref={group}>
+      {unmount === 'afterPaint' && <Button onClick={() => setOpen(false)}>Close</Button>}
       {open && (
         <Attachments accept={PDF_ONLY} attachments={[]} onDelete={() => {}} onUpload={onUpload} />
       )}
@@ -247,6 +237,8 @@ function FailingUploadHosts({ timings }: { timings: UnmountTiming[] }) {
 }
 
 const uploadPdfInto = (group: HTMLElement) => userEvent.upload(fileInput(group), pdf('one.pdf'))
+
+const noop = () => {}
 
 const alertOf = (group: HTMLElement, text: string) =>
   requireElement(
@@ -288,7 +280,8 @@ export const FailureSeverityInline: Story = {
  * The same severities once the component is gone, over the bus, under both orderings of the unmount against the rejection. `committed`: the unmount lands
  * before the rejection settles, so `Attachments`' catch emits directly. `scheduled`: the unmount is only scheduled when the rejection settles, so
  * `mounted.current` still reads true, the `setError` can be discarded with the commit, and the cleanup effect's backstop emits the staged failure. The bus
- * message is the same either way, so each group's DOM state at throw time is what pins the path its step reached.
+ * message is the same either way, so each group's DOM state at throw time is what pins the path its step reached. `afterPaint` is the other side: a failure
+ * that already painted inline is not announced a second time when the host closes.
  */
 export const FailureSeverityAfterUnmount: Story = {
   play: async ({ canvasElement, step }) => {
@@ -315,11 +308,24 @@ export const FailureSeverityAfterUnmount: Story = {
           })
         }
       }
+      for (const failure of FAILURES) {
+        await step(groupTestId('afterPaint', failure), async () => {
+          listener.mockClear()
+          const group = canvas.getByTestId(groupTestId('afterPaint', failure))
+          await uploadPdfInto(group)
+          await waitFor(() => expect(alertOf(group, failure.message)).toBeInTheDocument())
+          expect(group.dataset.mountedAtThrow).toBe('true')
+          await userEvent.click(within(group).getByRole('button', { name: 'Close' }))
+          await waitFor(() => expect(group.querySelector('input[type="file"]')).toBeNull())
+          // The cleanup that would announce a staged failure ran in the commit that removed the input.
+          expect(listener).not.toHaveBeenCalled()
+        })
+      }
     } finally {
       subscription.remove()
     }
   },
-  render: () => <FailingUploadHosts timings={['committed', 'scheduled']} />,
+  render: () => <FailingUploadHosts timings={['committed', 'scheduled', 'afterPaint']} />,
 }
 
 const WAITING = 'Waiting for the attachments to update…'
@@ -348,11 +354,18 @@ const settleHeld = () => {
   settle()
 }
 
-const deleteButton = (canvasElement: HTMLElement, id: number) =>
+/** The row's Delete by the filename it shows. A held Delete's accessible name is the wait, so the lookup cannot go by role and name. */
+const deleteButton = (canvasElement: HTMLElement, filename: string) =>
   requireElement(
-    canvasElement.querySelector<HTMLElement>(`#attachment-delete-${id}`),
-    `row ${id}'s Delete`,
+    within(canvasElement)
+      .getByText(filename)
+      .closest('li')
+      ?.querySelector<HTMLElement>('[data-attachment-delete]'),
+    `${filename}'s Delete`,
   )
+
+const expectRowGone = (canvasElement: HTMLElement, filename: string) =>
+  waitFor(() => expect(within(canvasElement).queryByText(filename)).toBeNull())
 
 /** A held Delete is `aria-disabled` rather than `disabled`, so it keeps focus; `toBeEnabled` cannot tell the two states apart. */
 const expectHeld = (button: HTMLElement) => {
@@ -383,6 +396,7 @@ function HeldWriteStory({
   initial?: PersistedAttachment[]
 }) {
   const [items, setItems] = useState(initial)
+  const mintId = useRowIds(initial)
   return (
     <>
       {claimsFocusOnRemoval && <FocusStealingSibling items={items} />}
@@ -403,10 +417,8 @@ function HeldWriteStory({
         onUpload={(files) =>
           new Promise<void>((resolve) => {
             releaseHeldWrite = () => {
-              setItems((prev) => [
-                ...prev,
-                ...files.map((f, i) => att(prev.length + i + 1, f.name)),
-              ])
+              const added = files.map((file) => att(mintId(), file.name))
+              setItems((prev) => [...prev, ...added])
               settleHeldWrite = resolve
             }
           })
@@ -416,9 +428,10 @@ function HeldWriteStory({
   )
 }
 
-/** Single-file mode with a delete held in flight: the dropzone is absent while the file is present and mounts in the commit that removes it. */
+/** Single-file mode with a delete held in flight: the dropzone stays mounted through the commit that removes the file. */
 function HeldSingleDeleteStory() {
   const [attachment, setAttachment] = useState<PersistedAttachment | null>(sample[0] ?? null)
+  const mintId = useRowIds(sample)
   return (
     <Attachments
       attachment={attachment}
@@ -431,7 +444,7 @@ function HeldSingleDeleteStory() {
           }
         })
       }
-      onUpload={(file) => setAttachment(att(1, file.name))}
+      onUpload={(file) => setAttachment(att(mintId(), file.name))}
     />
   )
 }
@@ -448,12 +461,12 @@ function FocusStealingSibling({ items }: { items: unknown[] }) {
 }
 
 /** Focuses a row's Delete, presses Enter, and waits for the held write to hold it. Returns the Delete. */
-async function startHeldDelete(canvasElement: HTMLElement, id: number) {
-  const del = await waitFor(() => deleteButton(canvasElement, id))
+async function startHeldDelete(canvasElement: HTMLElement, filename: string) {
+  const del = await waitFor(() => deleteButton(canvasElement, filename))
   del.focus()
   expect(document.activeElement).toBe(del)
   await userEvent.keyboard('{Enter}', stopWhenDetached(canvasElement))
-  await waitFor(() => expectHeld(deleteButton(canvasElement, id)))
+  await waitFor(() => expectHeld(deleteButton(canvasElement, filename)))
   return del
 }
 
@@ -464,34 +477,34 @@ async function startHeldDelete(canvasElement: HTMLElement, id: number) {
 export const DeleteInFlightDescribesWait: Story = {
   play: async ({ canvasElement, step }) => {
     await step('delete and hold the write', async () => {
-      const del = await startHeldDelete(canvasElement, 1)
+      const del = await startHeldDelete(canvasElement, 'report.pdf')
       expect(document.activeElement).toBe(del)
-      expectHeld(deleteButton(canvasElement, 2))
+      expectHeld(deleteButton(canvasElement, 'agreement.docx'))
     })
 
     await step('a press on a held Delete starts no second write', async () => {
       const held = releaseHeldWrite
-      await userEvent.click(deleteButton(canvasElement, 2))
+      await userEvent.click(deleteButton(canvasElement, 'agreement.docx'))
       // Compared outside `expect`: Storybook's instrumented `expect` does not hand a function through by identity.
       expect(releaseHeldWrite === held).toBe(true)
-      deleteButton(canvasElement, 1).focus()
+      deleteButton(canvasElement, 'report.pdf').focus()
     })
 
     await step('the row goes while the write is pending; focus moves to the next row', async () => {
       releaseHeld({ settle: false })
-      await waitFor(() => expect(canvasElement.querySelector('#attachment-delete-1')).toBeNull())
-      const next = deleteButton(canvasElement, 2)
+      await expectRowGone(canvasElement, 'report.pdf')
+      const next = deleteButton(canvasElement, 'agreement.docx')
       expectHeld(next)
       await waitFor(() => expect(document.activeElement).toBe(next))
     })
 
     await step('the write settles; Delete is the action again and keeps focus', async () => {
       settleHeld()
-      await waitFor(() => expectReady(deleteButton(canvasElement, 2)))
+      await waitFor(() => expectReady(deleteButton(canvasElement, 'agreement.docx')))
       expect(within(canvasElement).getAllByRole('button', { name: 'Delete' })).toHaveLength(
         sample.length - 1,
       )
-      expect(document.activeElement).toBe(deleteButton(canvasElement, 2))
+      expect(document.activeElement).toBe(deleteButton(canvasElement, 'agreement.docx'))
     })
   },
   render: () => <HeldWriteStory />,
@@ -500,11 +513,13 @@ export const DeleteInFlightDescribesWait: Story = {
 /** Deleting the last row hands focus to the previous row's Delete, since no row now occupies the deleted position. */
 export const DeleteLastRowFocusesPrevious: Story = {
   play: async ({ canvasElement }) => {
-    await startHeldDelete(canvasElement, 3)
+    await startHeldDelete(canvasElement, 'summary.xlsx')
     releaseHeld()
-    await waitFor(() => expect(canvasElement.querySelector('#attachment-delete-3')).toBeNull())
-    await waitFor(() => expect(document.activeElement).toBe(deleteButton(canvasElement, 2)))
-    expectReady(deleteButton(canvasElement, 2))
+    await expectRowGone(canvasElement, 'summary.xlsx')
+    await waitFor(() =>
+      expect(document.activeElement).toBe(deleteButton(canvasElement, 'agreement.docx')),
+    )
+    expectReady(deleteButton(canvasElement, 'agreement.docx'))
   },
   render: () => <HeldWriteStory />,
 }
@@ -512,20 +527,20 @@ export const DeleteLastRowFocusesPrevious: Story = {
 /** Deleting the only row hands focus to the dropzone, the one control left. */
 export const DeleteOnlyRowFocusesDropzone: Story = {
   play: async ({ canvasElement }) => {
-    await startHeldDelete(canvasElement, 1)
+    await startHeldDelete(canvasElement, 'report.pdf')
     releaseHeld()
-    await waitFor(() => expect(canvasElement.querySelector('#attachment-delete-1')).toBeNull())
+    await expectRowGone(canvasElement, 'report.pdf')
     await waitFor(() => expect(document.activeElement).toBe(dropzoneRoot(canvasElement)))
   },
   render: () => <HeldWriteStory initial={sample.slice(0, 1)} />,
 }
 
-/** Single-file mode mounts the dropzone in the very commit that removes the file, and focus still reaches it. */
+/** Single-file mode: the dropzone is already mounted when the file goes, and focus still reaches it. */
 export const DeleteSingleFileFocusesDropzone: Story = {
   play: async ({ canvasElement }) => {
-    await startHeldDelete(canvasElement, 1)
+    await startHeldDelete(canvasElement, 'report.pdf')
     releaseHeld()
-    await waitFor(() => expect(canvasElement.querySelector('#attachment-delete-1')).toBeNull())
+    await expectRowGone(canvasElement, 'report.pdf')
     await waitFor(() => expect(document.activeElement).toBe(dropzoneRoot(canvasElement)))
   },
   render: () => <HeldSingleDeleteStory />,
@@ -534,7 +549,7 @@ export const DeleteSingleFileFocusesDropzone: Story = {
 /** Focus that left the row before the write settled is not pulled back when the row is removed. */
 export const DeleteDoesNotStealFocusThatMovedAway: Story = {
   play: async ({ canvasElement, step }) => {
-    await startHeldDelete(canvasElement, 1)
+    await startHeldDelete(canvasElement, 'report.pdf')
 
     await step('focus leaves for the page', async () => {
       const focused = document.activeElement
@@ -545,7 +560,7 @@ export const DeleteDoesNotStealFocusThatMovedAway: Story = {
 
     await step('release; focus stays where the user put it', async () => {
       releaseHeld()
-      await waitFor(() => expect(canvasElement.querySelector('#attachment-delete-1')).toBeNull())
+      await expectRowGone(canvasElement, 'report.pdf')
       await waitFor(() => {
         for (const button of within(canvasElement).getAllByRole('button', { name: 'Delete' })) {
           expectReady(button)
@@ -560,9 +575,9 @@ export const DeleteDoesNotStealFocusThatMovedAway: Story = {
 /** Focus another control claimed in the same commit that removed the row is not taken back. */
 export const DeleteDoesNotStealFocusClaimedInTheSameCommit: Story = {
   play: async ({ canvasElement }) => {
-    await startHeldDelete(canvasElement, 1)
+    await startHeldDelete(canvasElement, 'report.pdf')
     releaseHeld()
-    await waitFor(() => expect(canvasElement.querySelector('#attachment-delete-1')).toBeNull())
+    await expectRowGone(canvasElement, 'report.pdf')
     await waitFor(() =>
       expect(document.activeElement).toBe(within(canvasElement).getByLabelText('elsewhere')),
     )
@@ -573,9 +588,9 @@ export const DeleteDoesNotStealFocusClaimedInTheSameCommit: Story = {
 /** A delete that fails leaves the row in place, and focus returns to its Delete rather than being moved on. */
 export const DeleteFailureKeepsFocusOnItsRow: Story = {
   play: async ({ canvasElement }) => {
-    const del = await startHeldDelete(canvasElement, 1)
+    const del = await startHeldDelete(canvasElement, 'report.pdf')
     releaseHeld({ settle: false })
-    await waitFor(() => expectReady(deleteButton(canvasElement, 1)))
+    await waitFor(() => expectReady(deleteButton(canvasElement, 'report.pdf')))
     await waitFor(() => expect(document.activeElement).toBe(del))
     expect(within(canvasElement).getAllByRole('button', { name: 'Delete' })).toHaveLength(
       sample.length,
@@ -614,10 +629,109 @@ export const UploadInFlightKeepsDropzoneFocus: Story = {
       await waitFor(() => expect(canvas.getByText('late.pdf')).toBeInTheDocument())
       await waitFor(() => expect(root).not.toHaveAttribute('aria-disabled'))
       expect(document.activeElement).toBe(root)
-      expect(root).not.toHaveAttribute('aria-label')
-      expect(root).toHaveAttribute('role', 'presentation')
+      expect(root).toHaveAccessibleName('Drag and drop additional files')
+      expect(root).toHaveAttribute('role', 'button')
       expect(within(root).getByText('Drag and drop additional files')).toBeInTheDocument()
     })
   },
   render: () => <HeldWriteStory />,
+}
+
+/** Single-file mode keeps the dropzone beside the file: a drop replaces the file, and the dropzone keeps the focus it had through the add. */
+export const SingleDropReplacesFile: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const root = dropzoneRoot(canvasElement)
+    expect(
+      within(root).getByText('Drag and drop a file to replace the current one'),
+    ).toBeInTheDocument()
+    root.focus()
+    dropFiles(canvasElement, pdf('new.pdf'))
+    await waitFor(() => expect(canvas.getByText('new.pdf')).toBeInTheDocument())
+    expect(canvas.queryByText('report.pdf')).not.toBeInTheDocument()
+    expect(canvas.getAllByRole('button', { name: 'Delete' })).toHaveLength(1)
+    await waitFor(() => expect(root).not.toHaveAttribute('aria-disabled'))
+    expect(document.activeElement).toBe(root)
+  },
+  render: () => <AttachmentsSingleStory attachment={att(1, 'report.pdf')} />,
+}
+
+/** A rejection named `AbortError` is a cancelled write, not a failure: nothing paints inline and nothing reaches the bus. */
+export const AbortErrorIsNotAFailure: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const listener = fn()
+    const subscription = eventBus.subscribe('notification', listener)
+    try {
+      await userEvent.upload(fileInput(canvasElement), pdf('one.pdf'))
+      const root = dropzoneRoot(canvasElement)
+      await waitFor(() => expect(root).not.toHaveAttribute('aria-disabled'))
+      expect(canvas.queryByRole('alert')).not.toBeInTheDocument()
+      expect(listener).not.toHaveBeenCalled()
+    } finally {
+      subscription.remove()
+    }
+  },
+  render: () => (
+    <Attachments
+      attachments={[]}
+      onDelete={noop}
+      onUpload={() => Promise.reject(new DOMException('cancelled', 'AbortError'))}
+    />
+  ),
+}
+
+/** An error from another copy of the package carries the same name and `severity`, and is honored without being an `instanceof` of this copy's class. */
+export const ActionErrorFromAnotherCopyKeepsSeverity: Story = {
+  play: async ({ canvasElement }) => {
+    const group = within(canvasElement)
+    await userEvent.upload(fileInput(canvasElement), pdf('one.pdf'))
+    await waitFor(() =>
+      expect(alertOf(canvasElement, 'Unconfirmed elsewhere')).toHaveClass('MuiAlert-colorWarning'),
+    )
+    expect(group.getAllByRole('alert')).toHaveLength(1)
+  },
+  render: () => (
+    <Attachments
+      attachments={[]}
+      onDelete={noop}
+      onUpload={() =>
+        Promise.reject(
+          Object.assign(new Error('Unconfirmed elsewhere'), {
+            name: 'AttachmentActionError',
+            severity: 'warning',
+          }),
+        )
+      }
+    />
+  ),
+}
+
+let deleteWrites = 0
+
+/**
+ * `pending` is state, so a second Delete press landing before the render that shows it still finds the Delete ready and reaches `run`. Two presses in one
+ * task are that case; the second must not start a write while the first is in flight.
+ */
+export const SecondDeleteBeforePendingRendersStartsNoWrite: Story = {
+  beforeEach: () => {
+    deleteWrites = 0
+  },
+  play: async ({ canvasElement }) => {
+    const button = await waitFor(() => deleteButton(canvasElement, 'report.pdf'))
+    button.click()
+    button.click()
+    await waitFor(() => expectHeld(deleteButton(canvasElement, 'report.pdf')))
+    expect(deleteWrites).toBe(1)
+  },
+  render: () => (
+    <Attachments
+      attachments={sample}
+      onDelete={() => {
+        deleteWrites += 1
+        return new Promise<void>(() => {})
+      }}
+      onUpload={noop}
+    />
+  ),
 }

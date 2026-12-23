@@ -149,9 +149,13 @@
     },
     {
       // `no-mui-form-group` is scoped here rather than in the top-level `plugins` list: overrides[].plugins is ADDITIVE, so this adds the plugin to every
-      // file EXCEPT the @alienfast/form wrapper boundary (packages/form/src/selection/**, which renders <FormGroup>/<FormLabel> legitimately).
-      // See .claude/rules/form.md.
-      "includes": ["**", "!packages/form/src/selection/**"],
+      // file EXCEPT the @alienfast/form wrapper boundary (packages/form/src/selection/**, which renders <FormGroup>/<FormLabel> legitimately, and
+      // AttachmentsField, whose labelled group is the same layout around a dropzone). See .claude/rules/form.md.
+      "includes": [
+        "**",
+        "!packages/form/src/selection/**",
+        "!packages/form/src/file/AttachmentsField.tsx"
+      ],
       "plugins": ["@alienfast/biome-plugins/no-mui-form-group"]
     },
     {

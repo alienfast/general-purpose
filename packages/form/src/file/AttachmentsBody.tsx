@@ -7,7 +7,7 @@ import { Caption } from '@alienfast/ui/typo'
 import InsertDriveFileOutlined from '@mui/icons-material/InsertDriveFileOutlined'
 import UploadFileOutlined from '@mui/icons-material/UploadFileOutlined'
 import { CircularProgress, List, ListItemText, Stack } from '@mui/material'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { type Accept, useDropzone } from 'react-dropzone'
 import { useTranslation } from 'react-i18next'
 import type { AttachmentActionSeverity } from './AttachmentActionError.ts'
@@ -26,24 +26,6 @@ export type AttachmentItem = PersistedAttachment | File
 
 const isPersisted = (item: AttachmentItem): item is PersistedAttachment => 'id' in item
 
-/**
- * Wrap a persisted file (`{ filename, url }`, no id) as a `PersistedAttachment` for single-file form fields. The url doubles as a stable synthetic id: a
- * single field holds at most one item, so collisions can't occur.
- */
-export const toAttachmentItem = (
-  file: { filename: string; url: string } | null | undefined,
-): PersistedAttachment | undefined =>
-  file ? { attachment: { filename: file.filename, url: file.url }, id: file.url } : undefined
-
-/**
- * Map a single-file field's value to an upload variable: a new `File` uploads, a deleted field (`undefined`) clears with `null`, and an unchanged persisted
- * item is omitted (`undefined`) so the server keeps it.
- */
-export const toSubmittedUpload = (
-  value: AttachmentItem | null | undefined,
-): File | null | undefined =>
-  value === undefined ? null : value instanceof File ? value : undefined
-
 const fileName = (item: AttachmentItem) =>
   isPersisted(item) ? item.attachment.filename : item.name
 const extension = (item: AttachmentItem) => {
@@ -57,16 +39,17 @@ export interface AttachmentsBodyProps {
   onAddFiles: (files: File[]) => void
   onDelete: (index: number) => void
   disabled?: boolean
-  /**
-   * When false, rows render no Delete while the dropzone stays governed by `disabled`. Defaults to true.
-   * Meaningful only with `multiple`: single mode replaces a file by deleting it.
-   */
+  /** When false, rows render no Delete while the dropzone stays governed by `disabled`. Defaults to true. */
   canDelete?: boolean
   /** Overrides the dropzone text. Defaults to a state-based prompt (empty vs. populated). */
   prompt?: string
   accept?: Accept
-  /** When false, limits picking to one file and hides the dropzone while one is present (delete to replace). Defaults to true. */
+  /** When false, limits picking to one file; a drop replaces the file already present. Defaults to true. */
   multiple?: boolean
+  /** The id of the element describing the dropzone, usually the helper line under it. */
+  describedBy?: string
+  /** Marks the dropzone `aria-invalid`. */
+  invalid?: boolean
   /** Instant flows only — a mutation is in flight. */
   pending?: boolean
   /** Instant flows only — surface an upload/delete failure, at `errorSeverity`. */
@@ -79,8 +62,7 @@ export interface AttachmentsBodyProps {
  * Sole rendering for both `Attachments` (instant) and `AttachmentsField` (staged): a list of attachment rows (icon ·
  * filename link · extension · delete) above a clear drag-and-drop zone that is also click-to-browse (and
  * keyboard-accessible) via react-dropzone. The wrappers differ only in how add/delete are wired (immediate mutation
- * vs. form-state) — never in appearance, because both render this. There is no separate upload button: the dropzone is
- * the single affordance.
+ * vs. form-state) — never in appearance, because both render this. The dropzone is the only way to add a file.
  */
 export const AttachmentsBody = (props: AttachmentsBodyProps) => {
   const {
@@ -89,6 +71,8 @@ export const AttachmentsBody = (props: AttachmentsBodyProps) => {
     onDelete,
     disabled,
     canDelete = true,
+    describedBy,
+    invalid,
     prompt,
     accept,
     multiple = true,
@@ -96,11 +80,18 @@ export const AttachmentsBody = (props: AttachmentsBodyProps) => {
     error,
     errorSeverity = 'error',
   } = props
-  const { t } = useTranslation('common')
+  const { t } = useTranslation('Attachments')
   const [rejection, setRejection] = useState<string | null>(null)
   const empty = items.length === 0
-  const dropText = prompt ?? (empty ? t('noAttachmentsDragPrompt') : t('dragAndDropMore'))
+  const dropText =
+    prompt ??
+    (empty
+      ? t('noAttachmentsDragPrompt')
+      : multiple
+        ? t('dragAndDropMore')
+        : t('dragAndDropReplace'))
   const pendingReason = t('attachmentsInFlight')
+  const idPrefix = useId()
 
   const listRef = useRef<HTMLUListElement>(null)
   // The row holding focus, kept past the row's removal: React delivers no blur while it commits, so a row that unmounts under focus leaves this set.
@@ -119,8 +110,7 @@ export const AttachmentsBody = (props: AttachmentsBodyProps) => {
       // react-dropzone v20 keeps in-limit files in `accepted` and rejects only the surplus, so a single-file drop
       // of two files can land one wrong-type rejection with no `too-many-files` error at all — the drop's own file
       // count (accepted + rejections) is what actually identifies "more than one file hit a single-file dropzone",
-      // not the library's error code. Multi-file mode never trips this: `multiple` gates it off directly, and with
-      // `maxFiles` unset there `too-many-files` can't fire regardless.
+      // not the library's error code.
       const overLimit = !multiple && accepted.length + rejections.length > 1
       setRejection(
         rejections.length === 0
@@ -140,7 +130,7 @@ export const AttachmentsBody = (props: AttachmentsBodyProps) => {
     if (focused === null || focused.row.isConnected) return
     focusedRowRef.current = null
     if (document.activeElement !== null && document.activeElement !== document.body) return
-    const deletes = listRef.current?.querySelectorAll<HTMLElement>('[id^="attachment-delete-"]')
+    const deletes = listRef.current?.querySelectorAll<HTMLElement>('[data-attachment-delete]')
     const target = deletes?.[Math.min(focused.index, deletes.length - 1)] ?? rootRef.current
     target?.focus()
   })
@@ -207,8 +197,9 @@ export const AttachmentsBody = (props: AttachmentsBodyProps) => {
                         // Not `disabled`: the browser drops focus from a button that becomes disabled, and the row's own delete is what makes it so.
                         aria-disabled={pending || undefined}
                         IconProps={pending ? { color: 'disabled' } : undefined}
-                        id={`attachment-delete-${isPersisted(item) ? item.id : index}`}
-                        tooltip={pending ? pendingReason : t('delete')}
+                        data-attachment-delete=""
+                        id={`${idPrefix}-delete-${index}`}
+                        tooltip={pending ? pendingReason : undefined}
                         onClick={() => {
                           if (pending) return
                           setRejection(null)
@@ -223,12 +214,16 @@ export const AttachmentsBody = (props: AttachmentsBodyProps) => {
           })}
         </List>
       )}
-      {!disabled && (multiple || empty) && (
+      {!disabled && (
         <Stack
-          // react-dropzone drops the tab stop while disabled, which would eject focus mid-write; caller props spread last, so these hold it.
-          {...getRootProps(
-            pending ? { 'aria-label': pendingReason, role: 'button', tabIndex: 0 } : undefined,
-          )}
+          // react-dropzone drops the tab stop while pending, which would eject focus mid-write; caller props spread last, so tabIndex holds it.
+          {...getRootProps({
+            'aria-describedby': describedBy,
+            'aria-invalid': invalid || undefined,
+            'aria-label': pending ? pendingReason : dropText,
+            role: 'button',
+            tabIndex: 0,
+          })}
           direction="row"
           spacing={1}
           sx={{
@@ -244,7 +239,7 @@ export const AttachmentsBody = (props: AttachmentsBodyProps) => {
             py: 2.5,
           }}
         >
-          <input {...getInputProps()} />
+          <input {...getInputProps({ 'aria-label': t('fileInput') })} />
           {pending ? (
             <CircularProgress size={20} />
           ) : (

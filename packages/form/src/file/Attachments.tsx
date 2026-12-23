@@ -1,7 +1,7 @@
 import { eventBus } from '@alienfast/ui/EventBus'
 import { useEffect, useRef, useState } from 'react'
 import type { Accept } from 'react-dropzone'
-import { AttachmentActionError, type AttachmentActionSeverity } from './AttachmentActionError.ts'
+import type { AttachmentActionSeverity } from './AttachmentActionError.ts'
 import { AttachmentsBody, type PersistedAttachment } from './AttachmentsBody.tsx'
 
 interface ActionFailure {
@@ -9,27 +9,44 @@ interface ActionFailure {
   severity: AttachmentActionSeverity
 }
 
+export type { PersistedAttachment } from './AttachmentsBody.tsx'
+
 interface AttachmentsBaseProps {
   disabled?: boolean
+  /** Overrides the dropzone text. Defaults to a prompt that follows whether files are present. */
   prompt?: string
   accept?: Accept
+  /**
+   * The component is pending from the call until the returned promise settles, so resolve only once `attachments` / `attachment` reflects the change: a
+   * promise that settles first lets the stale list show again. A rejection shows inline; one named `AbortError` is not a failure and shows nothing.
+   */
+  onDelete: (id: string | number) => unknown
 }
 
 interface MultiAttachmentsProps extends AttachmentsBaseProps {
   multiple?: true
-  /** Withdraws the per-row Delete while uploads stay governed by `disabled`. Defaults to true. Multi-file only: single mode replaces a file by deleting it. */
+  /** Withdraws the per-row Delete while uploads stay governed by `disabled`. Multi-file only. Defaults to true. */
   canDelete?: boolean
   attachments: PersistedAttachment[]
+  /** Receives every accepted file of a drop. Pending until the returned promise settles (see `onDelete`). */
   onUpload: (files: File[]) => unknown
-  onDelete: (id: string | number) => unknown
 }
 
 interface SingleAttachmentsProps extends AttachmentsBaseProps {
   multiple: false
   attachment: PersistedAttachment | null
+  /**
+   * Replaces the current `attachment`: a drop is accepted while one is present, so the callback must supersede it rather than add a second. Pending until
+   * the returned promise settles (see `onDelete`).
+   */
   onUpload: (file: File) => unknown
-  onDelete: (id: string | number) => unknown
 }
+
+// Structural, so two installed copies of the package still agree on what an `AttachmentActionError` is.
+const isAttachmentActionError = (err: unknown): err is Error & { severity: unknown } =>
+  err instanceof Error && err.name === 'AttachmentActionError' && 'severity' in err
+
+const isAbort = (err: unknown) => err instanceof Error && err.name === 'AbortError'
 
 /**
  * `multiple` is a typed discriminant, not just a rendering flag: single mode swaps the array contract
@@ -49,10 +66,11 @@ export const Attachments = (props: AttachmentsProps) => {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<ActionFailure | null>(null)
   const mounted = useRef(true)
-  // Holds a caught failure that has not yet been observed as painted. The mount-cleanup effect below emits it
-  // on the bus if it is still set when the component goes away; the effect keyed on `error` clears it once the state
-  // update actually commits, so a later close with no new failure stays silent. It clears only the failure it saw
-  // commit: a newer one staged meanwhile is still unpainted.
+  // `pending` is state, so a second press can land before the render that shows it.
+  const inFlight = useRef(false)
+  // A caught failure not yet seen painted. The unmount cleanup below emits it on the bus if `setError` never committed (React discards it when the unmount
+  // lands in the same commit); the effect keyed on `error` clears it once it did, and only if it is the same failure, since a newer one staged meanwhile
+  // is still unpainted.
   const pendingErrorRef = useRef<ActionFailure | null>(null)
 
   useEffect(() => {
@@ -72,20 +90,19 @@ export const Attachments = (props: AttachmentsProps) => {
   }, [error])
 
   const run = async (action: () => unknown) => {
+    if (inFlight.current) return
+    inFlight.current = true
     setError(null)
     setPending(true)
     try {
       await action()
     } catch (err) {
+      if (isAbort(err)) return
       const failure: ActionFailure = {
         message: err instanceof Error ? err.message : String(err),
-        severity: err instanceof AttachmentActionError ? err.severity : 'error',
+        severity: isAttachmentActionError(err) && err.severity === 'warning' ? 'warning' : 'error',
       }
-      // This catch is the only channel a failed action is reported on. Already unmounted,
-      // `setError` would be a silent no-op — hence the immediate bus emit below. Still mounted, `setError` can still
-      // be discarded by React if the unmount lands in the same commit as this update, so the failure is staged in
-      // `pendingErrorRef` first: the mount-cleanup effect above emits it if that update never painted, and the other
-      // effect clears it once `error` actually commits.
+      // Unmounted, `setError` is a silent no-op, so the failure goes straight to the bus.
       if (mounted.current) {
         pendingErrorRef.current = failure
         setError(failure)
@@ -93,6 +110,7 @@ export const Attachments = (props: AttachmentsProps) => {
         eventBus.emit('notification', { message: failure.message, severity: failure.severity })
       }
     } finally {
+      inFlight.current = false
       setPending(false)
     }
   }
