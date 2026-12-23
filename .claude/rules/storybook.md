@@ -48,6 +48,9 @@ Every story is classified individually; a `play` does not make a story a behavio
 - **Behavior stories**: one play per concern, snapshots off, in `Foo.behavior.stories.tsx` whose meta spreads `...Chromatic.behavior`
   (`@alienfast/ui/test/Chromatic`).
 
+The spec stories in `packages/ui/src/style-guide` are published (`dist/style-guide/*.stories.js`), so a host can show them under its own theme: they import
+nothing outside the package's dependencies, and a new one gets its `exports` entry. No other story ships.
+
 The split changes nothing about the Vitest gate; it only keeps Chromatic's capture count proportional to the visual surface.
 
 Classification, first match wins:

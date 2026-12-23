@@ -41,6 +41,14 @@ import { formatPhone } from '@alienfast/common/util/formatPhone'
 import { Dialog } from '@alienfast/ui/dialog/Dialog'
 ```
 
+`@alienfast/ui` also ships its style guide as stories, so a host's own Storybook can show buttons, chips, cards, lists and the palette under the host's theme.
+Add them to `stories` in `.storybook/main.ts` as a glob through `node_modules`; Storybook also lists them from the path that
+`import.meta.resolve` gives inside pnpm's store, but `@storybook/addon-vitest` then runs none of them:
+
+```ts
+stories: ['../src/**/*.stories.tsx', '../node_modules/@alienfast/ui/dist/style-guide/*.stories.js'],
+```
+
 The packages are ESM only. React, MUI, Emotion, i18next and the other shared libraries are peer dependencies, so a host application holds one copy of each.
 All packages are released together at one version, and each depends on its siblings at exactly that version, so install them at the same version.
 

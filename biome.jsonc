@@ -5,6 +5,8 @@
     "includes": [
       "**/*",
       "!.jscpd-baseline.json",
+      // The release writes it without a final newline; formatting it back would fail the clean-tree step of the next Check.
+      "!lerna.json",
       // Standalone .svg are assets, not source: the JSX a11y rules (e.g. noSvgWithoutTitle) shouldn't lint them.
       "!**/*.svg",
       // Biome formats YAML and Markdown by default; neither is adopted here. markdownlint-cli2 owns Markdown, and pnpm writes pnpm-lock.yaml.
