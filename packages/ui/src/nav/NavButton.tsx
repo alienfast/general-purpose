@@ -2,7 +2,6 @@ import { css as ecss } from '@emotion/css'
 import { type SvgIconProps, useTheme } from '@mui/material'
 import { type ComponentType, memo, type Ref } from 'react'
 import { Button, type ButtonProps } from '../button/Button.tsx'
-import { BORDER_RADIUS } from '../themeTokens.ts'
 import { Subtitle2 } from '../typo/index.tsx'
 
 export interface NavButtonProps extends ButtonProps {
@@ -36,7 +35,7 @@ export const NavButton = memo(function NavButton(props: NavButtonProps) {
             })
       }
       sx={{
-        borderRadius: BORDER_RADIUS,
+        borderRadius: 1,
         justifyContent: 'flex-start',
         textTransform: 'none',
         transition: theme.transitions.create('background-color', {

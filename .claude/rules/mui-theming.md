@@ -11,6 +11,8 @@ Constants the components share live in `packages/ui/src/themeTokens.ts`; `create
 
 ## Rules
 
+- A value stock MUI already has a theme key for is read from that key, never restated as a constant: the corner radius is `borderRadius: 1` in `sx`, which
+  resolves `shape.borderRadius`.
 - Prefer the `variants` array (`props` + `style`, the style an object or a `({ theme }) =>` callback) over an `ownerState` callback in `styleOverrides`. The
   callback is not deprecated; the array is declarative and keeps each case separate.
 - MUI 9 buttons are styled through CSS variables (`--variant-containedBg`, `--variant-outlinedBorder`, ...); override those per color instead of the

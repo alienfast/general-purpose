@@ -46,6 +46,8 @@ All packages are released together at one version, and each depends on its sibli
 
 `ui`, `form` and `validation` read their text through i18next. Default English strings are in each package's `locales/en`, one file per namespace.
 
+`Container` is spaced by the theme's `components.MuiGrid.defaultProps.spacing`, or 2.5 when it is unset, and rounded corners follow `shape.borderRadius`.
+
 The components are styled through the host's MUI theme. Two things differ from stock MUI: each palette color's `.light` should be a pale surface tint that text stays
 readable on (which also means giving an outlined `Alert` its own border color), and `Stack` should have a default `spacing`. [`.storybook/theme.ts`](.storybook/theme.ts) is a working example.
 

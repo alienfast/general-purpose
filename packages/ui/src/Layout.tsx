@@ -2,13 +2,14 @@ import { Logger } from '@alienfast/logger'
 import { Stack, type StackProps } from '@mui/material'
 import Grid, { type GridProps } from '@mui/material/Grid'
 import { memo } from 'react'
+import { ContainerGrid } from './ContainerGrid.tsx'
 import { propsAreEqual } from './util/propsAreEqual.ts'
 
 const log = Logger.get('Layout')
 
 /**
- * Default spacing between items in Container. A host theme that sets a default Stack spacing, or pads page content,
- * should use the same value (2.5 spacing units, 20px at MUI's default spacing) so the two agree.
+ * Container's spacing under a theme that sets no `MuiGrid.defaultProps.spacing` (2.5 spacing units, 20px at MUI's default spacing). A host that sets a default
+ * `Stack` spacing, or pads page content, should use Container's value there so the two agree.
  */
 export const SPACING = 2.5 as const
 
@@ -33,12 +34,12 @@ type ContainerOnlyProps =
 export interface ItemProps extends Omit<GridProps, ContainerOnlyProps> {}
 
 /**
- * Container: a Grid container with the default spacing.
+ * Container: a Grid container spaced by its `spacing` prop, else the theme's `MuiGrid.defaultProps.spacing`, else `SPACING`.
  * Defaults to size="grow" (fills remaining space).
  */
 export const Container = memo((props: GridProps) => {
-  const { spacing = SPACING, size = 'grow', ...rest } = props
-  return <Grid container spacing={spacing} size={size} {...rest} />
+  const { size = 'grow', ...rest } = props
+  return <ContainerGrid fallbackSpacing={SPACING} size={size} {...rest} />
 }, propsAreEqual(log))
 
 /**

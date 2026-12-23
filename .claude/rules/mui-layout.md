@@ -10,7 +10,8 @@ Layout goes through `@alienfast/ui/Layout` (`Container`, `Item`) and `Stack`; th
 
 ## Rules
 
-- `Container` / `Item` replace MUI `Grid`. `Grid` is import-banned (only the `GridSize` type is allowed); `Layout.tsx` is the one implementation boundary.
+- `Container` / `Item` replace MUI `Grid`. `Grid` is import-banned (only the `GridSize` type is allowed); `Layout.tsx`, with the `ContainerGrid.tsx` it renders, is
+  the one implementation boundary.
   `no-faux-grid-item` rejects a `Box` pretending to be a grid item.
 - In MUI v9 `alignItems` / `justifyContent` are not props on `Container`; put them in `sx`.
 - A column `Container` is a `Stack` (`no-column-container`).
@@ -25,5 +26,6 @@ Layout goes through `@alienfast/ui/Layout` (`Container`, `Item`) and `Stack`; th
 ## Responsive principles
 
 - A component owns its own layout: it adapts to the width its parent gives it, not to a breakpoint the page passes in.
-- No hard-coded dimensions; prefer spacing (`SPACING = 2.5` from `Layout.tsx`) over margins, and as few constraint props as the design needs.
+- No hard-coded dimensions; prefer spacing over margins, and as few constraint props as the design needs. `Container` takes the theme's
+  `MuiGrid.defaultProps.spacing`, falling back to `SPACING = 2.5` from `Layout.tsx`.
 - Reflow a table-like row to a stacked one rather than hiding columns.
