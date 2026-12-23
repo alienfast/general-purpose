@@ -47,7 +47,13 @@ Add them to `stories` in `.storybook/main.ts` as a glob through `node_modules`; 
 
 ```ts
 stories: ['../src/**/*.stories.tsx', '../node_modules/@alienfast/ui/dist/style-guide/*.stories.js'],
+viteFinal: (config) => ({ ...config, build: { outDir: 'storybook-static', ...config.build } }),
 ```
+
+`viteFinal` is needed because Vite's dependency scan skips every directory named like `build.outDir`, which defaults to `dist`, where these stories live.
+Without it `@storybook/addon-vitest` fails to import them ("does not provide an export named 'default'"). After adding it, delete
+`node_modules/.cache/storybook` once.
+A host story with the same title as one of these (`style-guide/List`) is a duplicate id, so leave that file out of the glob.
 
 The packages are ESM only. React, MUI, Emotion, i18next and the other shared libraries are peer dependencies, so a host application holds one copy of each.
 All packages are released together at one version, and each depends on its siblings at exactly that version, so install them at the same version.
