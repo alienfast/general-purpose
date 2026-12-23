@@ -49,6 +49,8 @@ All packages are released together at one version, and each depends on its sibli
 The components are styled through the host's MUI theme. Two things differ from stock MUI: each palette color's `.light` should be a pale surface tint that text stays
 readable on (which also means giving an outlined `Alert` its own border color), and `Stack` should have a default `spacing`. [`.storybook/theme.ts`](.storybook/theme.ts) is a working example.
 
+`Container` is spaced by the theme's `components.MuiGrid.defaultProps.spacing`, or 2.5 when it is unset, and rounded corners follow `shape.borderRadius`.
+
 ## Lint rules
 
 `@alienfast/biome-plugins` ships the [GritQL](https://biomejs.dev/linter/plugins/) rules this repository lints itself with: use the `ui` and `form` wrappers

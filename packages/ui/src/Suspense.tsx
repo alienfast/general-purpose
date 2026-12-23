@@ -9,7 +9,6 @@ import {
   Suspense as ReactSuspense,
 } from 'react'
 import { AlertContent } from './AlertContent.tsx'
-import { BORDER_RADIUS } from './themeTokens.ts'
 import { B2, Caption } from './typo/index.tsx'
 
 const log = Logger.get('Suspense')
@@ -134,7 +133,7 @@ export function SuspenseErrorFallback({
           component="pre"
           sx={{
             backgroundColor: 'grey.50',
-            borderRadius: BORDER_RADIUS,
+            borderRadius: 1,
             display: 'block',
             maxHeight: '200px',
             overflow: 'auto',
