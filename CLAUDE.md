@@ -11,7 +11,7 @@ A pnpm-workspaces + turborepo TypeScript monorepo, ESM throughout. Every package
 - `@alienfast/common-node` (`packages/common-node`): Node helpers and bins.
 - `@alienfast/validation` (`packages/validation`): yup validators ([validation.md](.claude/rules/validation.md)).
 - `@alienfast/form` (`packages/form`): final-form + yup + MUI form controls ([form.md](.claude/rules/form.md)).
-- `@alienfast/ui` (`packages/ui`): React, MUI and Next components, and the story test helpers under `src/test`.
+- `@alienfast/ui` (`packages/ui`): React and MUI components, and the story test helpers under `src/test`.
 - `@alienfast/biome-plugins` (`packages/biome-plugins`): the GritQL lint rules, shipped for consumers through `biome-manifest.jsonc`. No build.
 
 **No barrels: exports are explicit subpaths.** A package has no root `index.ts`. A new module is not importable until its subpath is added by hand to the

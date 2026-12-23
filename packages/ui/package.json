@@ -12,7 +12,7 @@
     "query-string": "^10.0.0",
     "react-final-form": "^7.0.1"
   },
-  "description": "React components and hooks on MUI and Next.js: dialogs, lists, menus, tooltips, notifications, error pages, and test helpers.",
+  "description": "React components and hooks on MUI: dialogs, lists, menus, tooltips, notifications, error pages, and test helpers.",
   "devDependencies": {
     "@alienfast/logger": "^12.1.9",
     "@emotion/css": "^11.13.5",
@@ -553,7 +553,6 @@
     "@sinonjs/fake-timers": "^15.4.0",
     "@storybook/nextjs-vite": "^11.0.0",
     "i18next": "*",
-    "next": "*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-i18next": "*",
